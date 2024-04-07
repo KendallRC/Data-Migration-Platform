@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-consumer
+  labels:
+    app: demo-consumer
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: demo-consumer
+  template:
+    metadata:
+      labels:
+        app: demo-consumer
+    spec:
+      containers:
+      - name: demo-consumer
+        image: nereo08/demo-consumer
+        ports:
+        - containerPort: 8000
+        env:
+          - name: DATAFROMK8S
+            value: "Hey"
+          - name: RABBITMQ
+            value: "databases-rabbitmq"
+          - name: RABBITQUEUE
+            value: "queue"
+          - name: RABBITPASS
+            valueFrom:
+              secretKeyRef:
+                name: databases-rabbitmq
+                key: rabbitmq-password
+                optional: false
+          - name: ESENDPOINT
+            value: quickstart-es-default
+          - name: ESPASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: quickstart-es-elastic-user
+                key: elastic
+                optional: false
+          - name: ESINDEX
+            value: docidx

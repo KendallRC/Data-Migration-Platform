@@ -1,0 +1,2 @@
+rabbitmq:
+  platform: linux/arm64
