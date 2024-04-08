@@ -1,0 +1,14 @@
+{{- if .Values.mariadb.enabled }}
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.mariadb.name }}-service
+spec:
+  selector:
+    app: {{ .Values.mariadb.name }}
+  ports:
+    - protocol: TCP
+      port: {{ .Values.mariadb.port }}
+      targetPort: {{ .Values.mariadb.port }}
+{{- end }}

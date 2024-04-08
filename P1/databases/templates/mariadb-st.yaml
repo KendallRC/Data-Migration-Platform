@@ -1,0 +1,42 @@
+{{- if .Values.mariadb.enabled }}
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.mariadb.name }}
+spec:
+  replicas: 1
+  serviceName: {{ .Values.mariadb.name }}
+  selector:
+    matchLabels:
+      app: {{ .Values.mariadb.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.mariadb.name }}
+    spec:
+      containers:
+        - name: {{ .Values.mariadb.container_name }}
+          image: {{ .Values.mariadb.image }}
+          ports:
+            - containerPort: {{ .Values.mariadb.port }}
+          env:
+            - name: MARIADB_ROOT_USER
+              value: {{ .Values.p1.username }}
+            - name: MARIADB_ROOT_PASSWORD
+              value: {{ .Values.p1.password }}
+            - name: MARIADB_USER
+              value: {{ .Values.p1.username }}
+            - name: MARIADB_PASSWORD
+              value: {{ .Values.p1.password }}
+            - name: MARIADB_DATABASE
+              value: {{ .Values.p1.database }}
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Values.mariadb.container_name }}-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.p1.memory }}
+{{- end }}

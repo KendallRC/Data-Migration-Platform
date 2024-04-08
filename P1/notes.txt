@@ -1,5 +1,0 @@
-kubectl port-forward service/databases-rabbitmq 5672:5672
-
-GET _cat/indices
-
-GET docidx/_search

@@ -1,0 +1,15 @@
+p1:
+  memory: 500Mi
+  cpu: 0.5
+  limit_memory: 1Gi
+  limit_cpu: 1
+  username: IC4302
+  password: dev
+  database: dev
+
+mariadb:
+  enabled: true
+  name: mariadb-st
+  container_name: mariadb
+  image: mariadb:latest
+  port: 3306
