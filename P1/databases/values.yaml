@@ -16,7 +16,7 @@ mariadb:
   http_port: 3306
 
 elastic:
-  enabled: true
+  enabled: false
   name: elastic
   image: bitnami/elasticsearch:latest
   vol_path: '/bitnami/elasticsearch'
@@ -24,7 +24,13 @@ elastic:
   transport_port: 9300
 
 kibana:
-  enabled: true
+  enabled: false
   name: kibana
   image: bitnami/kibana:latest
   http_port: 5601
+
+rabbit:
+  enabled: true
+  name: rabbit
+  image: rabbitmq:alpine
+  http_port: 5672

@@ -1,0 +1,15 @@
+{{- if .Values.rabbit.enabled }}
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.rabbit.name }}-sv
+spec:
+  selector:
+    app: {{ .Values.rabbit.name }}-dp
+  ports:
+    - protocol: TCP
+      port: {{ .Values.rabbit.http_port }}
+      targetPort: {{ .Values.rabbit.http_port }}
+      
+{{- end }}

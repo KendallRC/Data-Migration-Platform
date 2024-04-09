@@ -1,0 +1,22 @@
+{{- if .Values.rabbit.enabled }}
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.rabbit.name }}-dp
+spec:
+  replicas: {{ .Values.databases.replics }}
+  selector:
+    matchLabels:
+      app: {{ .Values.rabbit.name }}-dp
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.rabbit.name }}-dp
+    spec:
+      containers:
+        - name: {{ .Values.rabbit.name }}
+          image: {{ .Values.rabbit.image }}
+          ports:
+            - containerPort: {{ .Values.rabbit.http_port }}
+{{- end }}
