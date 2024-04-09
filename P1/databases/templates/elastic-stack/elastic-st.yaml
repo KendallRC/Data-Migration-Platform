@@ -42,3 +42,29 @@ spec:
             storage: {{ .Values.databases.memory }}
             
 {{- end }}
+
+---
+
+{{- if .Values.elastic.enabled }}
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: create-indices
+spec:
+  template:
+    metadata:
+      name: create-indices
+    spec:
+      containers:
+        - name: elasticsearch-client
+          image: curlimages/curl:latest  
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              sleep 30  # Espera a que Elasticsearch esté disponible
+              curl -XPUT -u {{ .Values.databases.username }}:{{ .Values.databases.password }} "http://elastic-sv:{{ .Values.elastic.http_port }}/jobs" -H 'Content-Type: application/json' -d '{}'
+              curl -XPUT -u {{ .Values.databases.username }}:{{ .Values.databases.password }} "http://elastic-sv:{{ .Values.elastic.http_port }}/groups" -H 'Content-Type: application/json' -d '{}'
+      restartPolicy: Never
+  backoffLimit: 4
+{{- end }}
