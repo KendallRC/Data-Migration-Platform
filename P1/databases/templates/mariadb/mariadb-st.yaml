@@ -29,7 +29,8 @@ spec:
         - name: {{ .Values.mariadb.name }}
           image: {{ .Values.mariadb.image }}
           ports:
-            - containerPort: {{ .Values.mariadb.http_port }}
+            - name: http
+              containerPort: {{ .Values.mariadb.http_port }}
           env:
             - name: MARIADB_ROOT_USER
               valueFrom:
@@ -60,11 +61,10 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.mariadb.name }}-sec
                   key: database
-
+                  
           volumeMounts:
             - name: {{ .Values.mariadb.name }}-data
               mountPath: {{ .Values.mariadb.vol_path }}
-
         - name: {{ .Values.mariadb.name }}-exp
           image: {{ .Values.mariadb.exp_image }}
           args:
@@ -98,11 +98,11 @@ spec:
             - --collect.engine_tokudb_status
             - --collect.engine_innodb_status
           ports:
-            - containerPort: {{ .Values.mariadb.exp_port }}
+            - name: exp
+              containerPort: {{ .Values.mariadb.exp_port }}
           env:
             - name: DATA_SOURCE_NAME
               value: {{ .Values.databases.username }}:{{ .Values.databases.password }}@(localhost:{{ .Values.mariadb.http_port }})/{{ .Values.databases.database }}
-
   volumeClaimTemplates:
     - metadata:
         name: {{ .Values.mariadb.name }}-data
@@ -111,4 +111,5 @@ spec:
         resources:
           requests:
             storage: {{ .Values.databases.memory }}
+
 {{- end }}
