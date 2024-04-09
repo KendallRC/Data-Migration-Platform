@@ -1,0 +1,44 @@
+{{- if .Values.elastic.enabled }}
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.elastic.name }}-st
+spec:
+  replicas: 1
+  serviceName: {{ .Values.elastic.name }}-st
+  selector:
+    matchLabels:
+      app: {{ .Values.elastic.name }}-st
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.elastic.name }}-st
+    spec:
+      containers:
+        - name: {{ .Values.elastic.name }}
+          image: {{ .Values.elastic.image }}
+          ports:
+            - containerPort: {{ .Values.elastic.http_port }}
+            - containerPort: {{ .Values.elastic.transport_port }}
+          env:
+            - name: ELASTICSEARCH_USERNAME
+              value: {{ .Values.databases.username }}
+
+            - name: ELASTICSEARCH_PASSWORD
+              value: {{ .Values.databases.password }}
+
+          volumeMounts:
+            - name: {{ .Values.elastic.name }}-data
+              mountPath: {{ .Values.elastic.vol_path}}
+
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Values.elastic.name }}-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.databases.memory }}
+            
+{{- end }}

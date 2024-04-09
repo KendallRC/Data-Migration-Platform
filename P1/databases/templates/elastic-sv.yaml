@@ -1,0 +1,14 @@
+{{- if .Values.elastic.enabled }}
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.elastic.name }}-sv
+spec:
+  selector:
+    app: {{ .Values.elastic.name }}-st
+  ports:
+    - protocol: TCP
+      port: {{ .Values.elastic.http_port }}
+      targetPort: {{ .Values.elastic.http_port }}
+{{- end }}

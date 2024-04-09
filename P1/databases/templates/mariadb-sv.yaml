@@ -3,12 +3,12 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Values.mariadb.name }}-service
+  name: {{ .Values.mariadb.name }}-sv
 spec:
   selector:
     app: {{ .Values.mariadb.name }}
   ports:
     - protocol: TCP
-      port: {{ .Values.mariadb.port }}
-      targetPort: {{ .Values.mariadb.port }}
+      port: {{ .Values.mariadb.http_port }}
+      targetPort: {{ .Values.mariadb.http_port }}
 {{- end }}

@@ -1,4 +1,4 @@
-p1:
+databases:
   memory: 500Mi
   cpu: 0.5
   limit_memory: 1Gi
@@ -6,10 +6,25 @@ p1:
   username: IC4302
   password: dev
   database: dev
+  replics: 1
 
 mariadb:
+  enabled: false
+  name: mariadb
+  image: bitnami/mariadb:latest
+  vol_path: '/bitnami/mariadb'
+  http_port: 3306
+
+elastic:
   enabled: true
-  name: mariadb-st
-  container_name: mariadb
-  image: mariadb:latest
-  port: 3306
+  name: elastic
+  image: bitnami/elasticsearch:latest
+  vol_path: '/bitnami/elasticsearch'
+  http_port: 9200
+  transport_port: 9300
+
+kibana:
+  enabled: true
+  name: kibana
+  image: bitnami/kibana:latest
+  http_port: 5601

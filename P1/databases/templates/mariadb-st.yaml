@@ -3,40 +3,49 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: {{ .Values.mariadb.name }}
+  name: {{ .Values.mariadb.name }}-st
 spec:
   replicas: 1
-  serviceName: {{ .Values.mariadb.name }}
+  serviceName: {{ .Values.mariadb.name }}-st
   selector:
     matchLabels:
-      app: {{ .Values.mariadb.name }}
+      app: {{ .Values.mariadb.name }}-st
   template:
     metadata:
       labels:
-        app: {{ .Values.mariadb.name }}
+        app: {{ .Values.mariadb.name }}-st
     spec:
       containers:
-        - name: {{ .Values.mariadb.container_name }}
+        - name: {{ .Values.mariadb.name }}
           image: {{ .Values.mariadb.image }}
           ports:
-            - containerPort: {{ .Values.mariadb.port }}
+            - containerPort: {{ .Values.mariadb.http_port }}
           env:
             - name: MARIADB_ROOT_USER
-              value: {{ .Values.p1.username }}
+              value: {{ .Values.databases.username }}
+
             - name: MARIADB_ROOT_PASSWORD
-              value: {{ .Values.p1.password }}
+              value: {{ .Values.databases.password }}
+
             - name: MARIADB_USER
-              value: {{ .Values.p1.username }}
+              value: {{ .Values.databases.username }}
+
             - name: MARIADB_PASSWORD
-              value: {{ .Values.p1.password }}
+              value: {{ .Values.databases.password }}
+
             - name: MARIADB_DATABASE
-              value: {{ .Values.p1.database }}
+              value: {{ .Values.databases.database }}
+
+          volumeMounts:
+            - name: {{ .Values.mariadb.name }}-data
+              mountPath: {{ .Values.mariadb.vol_path }}
+              
   volumeClaimTemplates:
     - metadata:
-        name: {{ .Values.mariadb.container_name }}-data
+        name: {{ .Values.mariadb.name }}-data
       spec:
         accessModes: ["ReadWriteOnce"]
         resources:
           requests:
-            storage: {{ .Values.p1.memory }}
+            storage: {{ .Values.databases.memory }}
 {{- end }}
