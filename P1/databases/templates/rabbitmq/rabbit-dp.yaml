@@ -19,4 +19,8 @@ spec:
           image: {{ .Values.rabbit.image }}
           ports:
             - containerPort: {{ .Values.rabbit.http_port }}
+
 {{- end }}
+
+
+

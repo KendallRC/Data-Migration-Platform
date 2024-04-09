@@ -11,5 +11,4 @@ spec:
     - protocol: TCP
       port: {{ .Values.mariadb.http_port }}
       targetPort: {{ .Values.mariadb.http_port }}
-      
 {{- end }}

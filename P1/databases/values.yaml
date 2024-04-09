@@ -9,11 +9,13 @@ databases:
   replics: 1
 
 mariadb:
-  enabled: false
+  enabled: true
   name: mariadb
   image: bitnami/mariadb:latest
+  exp_image: prom/mysqld-exporter:v0.12.1
   vol_path: '/bitnami/mariadb'
   http_port: 3306
+  exp_port: 9104
 
 elastic:
   enabled: false
@@ -30,7 +32,8 @@ kibana:
   http_port: 5601
 
 rabbit:
-  enabled: true
+  enabled: false
   name: rabbit
   image: rabbitmq:alpine
+  host: localhost
   http_port: 5672
