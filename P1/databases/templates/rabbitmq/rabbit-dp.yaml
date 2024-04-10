@@ -1,5 +1,14 @@
 {{- if .Values.rabbit.enabled }}
 
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Values.rabbit.name }}-sec
+type: Opaque
+data:
+  username: {{ .Values.databases.username | b64enc | quote }}
+  password: {{ .Values.databases.password | b64enc | quote }}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,6 +28,18 @@ spec:
           image: {{ .Values.rabbit.image }}
           ports:
             - containerPort: {{ .Values.rabbit.http_port }}
+        env:
+          - name: 'RABBITMQ_DEFAULT_USER'
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.rabbit.name }}-sec
+                key: username
+
+          - name: 'RABBITMQ_DEFAULT_PASS'
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.rabbit.name }}-sec
+                key: password
 
 {{- end }}
 

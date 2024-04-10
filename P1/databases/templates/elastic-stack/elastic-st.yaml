@@ -1,5 +1,14 @@
 {{- if .Values.elastic.enabled }}
 
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Values.elastic.name }}-sec
+type: Opaque
+data:
+  username: {{ .Values.databases.username | b64enc | quote }}
+  password: {{ .Values.databases.password | b64enc | quote }}
+---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -23,10 +32,16 @@ spec:
             - containerPort: {{ .Values.elastic.transport_port }}
           env:
             - name: ELASTICSEARCH_USERNAME
-              value: {{ .Values.databases.username }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.elastic.name }}-sec
+                  key: username
 
             - name: ELASTICSEARCH_PASSWORD
-              value: {{ .Values.databases.password }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.elastic.name }}-sec
+                  key: password
 
           volumeMounts:
             - name: {{ .Values.elastic.name }}-data
