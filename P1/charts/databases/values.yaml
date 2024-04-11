@@ -11,29 +11,29 @@ databases:
 mariadb:
   enabled: false
   name: mariadb
-  image: mariadb:latest
+  image: mariadb:11.3.2
   exp_image: prom/mysqld-exporter:v0.12.1
   vol_path: '/bitnami/mariadb'
   http_port: 3306
   exp_port: 9104
 
 elastic:
-  enabled: true
+  enabled: false
   name: elastic
-  image: bitnami/elasticsearch:latest
+  image: bitnami/elasticsearch:8.13.0
   vol_path: '/bitnami/elasticsearch'
   http_port: 9200
   transport_port: 9300
 
 kibana:
-  enabled: true
+  enabled: false
   name: kibana
-  image: bitnami/kibana:latest
+  image: bitnami/kibana:8.13.0
   http_port: 5601
 
 rabbit:
-  enabled: false
+  enabled: true
   name: rabbit
-  image: rabbitmq:alpine
-  host: localhost
+  image: rabbitmq:3.13.1-management-alpine
   http_port: 5672
+  mgr_port: 15672

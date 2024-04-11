@@ -8,8 +8,12 @@ spec:
   selector:
     app: {{ .Values.rabbit.name }}-dp
   ports:
-    - protocol: TCP
+    - name: rabbit
       port: {{ .Values.rabbit.http_port }}
       targetPort: {{ .Values.rabbit.http_port }}
-      
+
+    - name: http
+      port: {{ .Values.rabbit.mgr_port }}
+      targetPort: {{ .Values.rabbit.mgr_port }}
+           
 {{- end }}

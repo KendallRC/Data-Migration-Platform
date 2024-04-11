@@ -8,6 +8,7 @@ type: Opaque
 data:
   username: {{ .Values.databases.username | b64enc | quote }}
   password: {{ .Values.databases.password | b64enc | quote }}
+
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -27,21 +28,22 @@ spec:
         - name: {{ .Values.rabbit.name }}
           image: {{ .Values.rabbit.image }}
           ports:
-            - containerPort: {{ .Values.rabbit.http_port }}
-        env:
-          - name: 'RABBITMQ_DEFAULT_USER'
-            valueFrom:
-              secretKeyRef:
-                name: {{ .Values.rabbit.name }}-sec
-                key: username
+            - name: rabbit
+              containerPort: {{ .Values.rabbit.http_port }}
 
-          - name: 'RABBITMQ_DEFAULT_PASS'
-            valueFrom:
-              secretKeyRef:
-                name: {{ .Values.rabbit.name }}-sec
-                key: password
+            - name: http
+              containerPort: {{ .Values.rabbit.mgr_port }}
+          env:
+            - name: 'RABBITMQ_DEFAULT_USER'
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.rabbit.name }}-sec
+                  key: username
 
+            - name: 'RABBITMQ_DEFAULT_PASS'
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.rabbit.name }}-sec
+                  key: password
+                  
 {{- end }}
-
-
-
