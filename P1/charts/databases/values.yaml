@@ -9,7 +9,7 @@ databases:
   replics: 1
 
 mariadb:
-  enabled: true
+  enabled: false
   name: mariadb
   image: mariadb:latest
   exp_image: prom/mysqld-exporter:v0.12.1
@@ -18,7 +18,7 @@ mariadb:
   exp_port: 9104
 
 elastic:
-  enabled: false
+  enabled: true
   name: elastic
   image: bitnami/elasticsearch:latest
   vol_path: '/bitnami/elasticsearch'
@@ -26,7 +26,7 @@ elastic:
   transport_port: 9300
 
 kibana:
-  enabled: false
+  enabled: true
   name: kibana
   image: bitnami/kibana:latest
   http_port: 5601
