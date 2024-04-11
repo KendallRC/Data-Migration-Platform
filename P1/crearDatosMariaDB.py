@@ -68,7 +68,7 @@ while len(datos_persona) < 100:  # Cambia el número según la cantidad de datos
 
     # Generar datos para carros
     id_carro = fake.unique.random_int(min=1, max=1000)
-    owner = str(id_persona)  # Establecer el owner como el id de la persona
+    owner = id_persona  # Establecer el owner como el id de la persona
     descripcion = generate_car_description()
     datos_carro.append((id_carro, owner, descripcion))
 
