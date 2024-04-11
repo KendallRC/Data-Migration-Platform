@@ -140,6 +140,6 @@ data:
 
     CREATE TABLE IF NOT EXISTS car (
         id INT PRIMARY KEY,
-        owner int,
+        owner INT,
         description VARCHAR(255)
     );
