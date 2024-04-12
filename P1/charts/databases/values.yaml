@@ -20,7 +20,7 @@ mariadb:
 elastic:
   enabled: false
   name: elastic
-  image: bitnami/elasticsearch:8.13.0
+  image: bitnami/elasticsearch:8.13.2
   vol_path: '/bitnami/elasticsearch'
   http_port: 9200
   transport_port: 9300
@@ -28,7 +28,7 @@ elastic:
 kibana:
   enabled: false
   name: kibana
-  image: bitnami/kibana:8.13.0
+  image: bitnami/kibana:8.13.2
   http_port: 5601
 
 rabbit:
