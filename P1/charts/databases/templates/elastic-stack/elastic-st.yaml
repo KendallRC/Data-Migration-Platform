@@ -31,13 +31,13 @@ spec:
             - containerPort: {{ .Values.elastic.http_port }}
             - containerPort: {{ .Values.elastic.transport_port }}
           env:
-            - name: ELASTICSEARCH_USERNAME
+            - name: ELASTIC_USERNAME
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.elastic.name }}-sec
                   key: username
 
-            - name: ELASTICSEARCH_PASSWORD
+            - name: ELASTIC_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.elastic.name }}-sec
