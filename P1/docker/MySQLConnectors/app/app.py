@@ -15,7 +15,9 @@ hostRabbit = "rabbit-sv"
 
 mysql_database = "dev"
 # Configuración de rabbit
-params = pika.ConnectionParameters(host=hostRabbit, port=portRabbit)
+credentials = pika.PlainCredentials('IC4302', "dev")
+
+params = pika.ConnectionParameters(host=hostRabbit, port=portRabbit,credentials=credentials)
 
 # Configuración de Elastic 
 es = Elasticsearch(['http://elastic-sv:9200'])  # Reemplaza localhost con la dirección de tu clúster
