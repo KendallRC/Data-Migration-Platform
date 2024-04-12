@@ -13,7 +13,9 @@ hostRabbit = "rabbit-sv"
 #hostRabbit = "localhost"
 
 # Configuración de rabbit
-params = pika.ConnectionParameters(host=hostRabbit, port=portRabbit)
+credentials = pika.PlainCredentials('IC4302', "dev")
+
+params = pika.ConnectionParameters(host=hostRabbit, port=portRabbit,credentials=credentials)
 
 #params = pika.ConnectionParameters(host='localhost', port=30957)
 topic = "extract"
