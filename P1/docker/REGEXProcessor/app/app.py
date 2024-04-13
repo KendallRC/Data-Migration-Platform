@@ -71,3 +71,44 @@ def getDocs(group_id):
   resultados = resultados['hits']['hits'][0]['_source']['docs']
   return resultados
 
+'''
+Procesa el valor de regex_expression para hacerla usable
+'''
+def getRegexExpression(regex_expression):
+  patron = r"^.* (.*?) .*$"
+  resultado = re.search(patron,regex_expression)
+  regex_expression= resultado.group(1)
+  return regex_expression
+
+'''
+Procesa el campo indicado segun la expression de regex que se le pasa
+obtiene el group que se le indica y crea un nuevo campo en elasticsearch
+para finalizar sube los cambios a elasticsearch
+'''
+def procesar(group_id, field, field_name, regex_expression, group):
+    documents = getDocs(group_id)
+    for doc in documents:
+      regex_expression = regex_expression
+      resultado = re.search(regex_expression,doc[field])
+      if resultado:
+        resultado = resultado.group(int(group))
+        doc.update({field_name:resultado})
+        print(doc)
+      else:
+          print('No se ha podido obtener el valor')
+    script = {
+        "script": 
+        {
+            "source": "ctx._source.docs = params.docs",
+            "params": 
+            {
+                "docs": documents
+            }
+        },
+
+        "query": {
+            "match": {"group_id": group_id}
+        }
+    }
+    es.update_by_query(index="groups", body=script)
+
