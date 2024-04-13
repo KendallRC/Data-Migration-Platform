@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: regex_processor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regex_processor
+  template:
+    metadata:
+      labels:
+        app: regex_processor
+    spec:
+    
+      containers:
+        - name: regex_processor
+          image: bamd/regex-processor
+          resources:
+            requests:
+              cpu: "0.5"
+              memory: "250Mi"
+            limits:
+              cpu: "1"
+              memory: "500Mi"
+          command: ["python", "-u", "app.py"]
