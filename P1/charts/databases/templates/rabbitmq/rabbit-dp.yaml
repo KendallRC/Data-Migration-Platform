@@ -45,5 +45,8 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.rabbit.name }}-sec
                   key: password
+            - name: 'RABBIT_MQ'
+              value: 'rabbit-sv'
+               
                   
 {{- end }}
