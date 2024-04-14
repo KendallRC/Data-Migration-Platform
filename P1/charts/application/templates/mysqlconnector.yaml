@@ -1,3 +1,4 @@
+{{- if .Values.mysqlconnector.enabled }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -24,6 +25,6 @@ spec:
               cpu: "1"
               memory: "500Mi"
           command: ["python", "-u", "app.py"]
-
+{{- end }}
 
 
