@@ -119,9 +119,6 @@ spec:
           requests:
             storage: {{ .Values.databases.memory }}
 
-{{- end }}
-
-
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -143,3 +140,6 @@ data:
         owner INT,
         description VARCHAR(255)
     );
+
+{{- end }}
+
