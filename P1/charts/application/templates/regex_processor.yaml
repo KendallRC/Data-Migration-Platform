@@ -25,4 +25,12 @@ spec:
               cpu: "1"
               memory: "500Mi"
           command: ["python", "-u", "app.py"]
+          env:
+            - name: 'RABBITMQ_DEFAULT_USER'
+              value: IC4302
+
+            - name: 'RABBITMQ_DEFAULT_PASS'
+              value: dev
+            - name: 'RABBIT_MQ'
+              value: rabbit-sv
 {{- end }}
