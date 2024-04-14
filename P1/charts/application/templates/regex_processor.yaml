@@ -1,20 +1,21 @@
+{{- if .Values.regexprocessor.enabled }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: regex_processor
+  name: regex-processor
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: regex_processor
+      app: regex-processor
   template:
     metadata:
       labels:
-        app: regex_processor
+        app: regex-processor
     spec:
     
       containers:
-        - name: regex_processor
+        - name: regex-processor
           image: bamd/regex-processor
           resources:
             requests:
@@ -24,3 +25,4 @@ spec:
               cpu: "1"
               memory: "500Mi"
           command: ["python", "-u", "app.py"]
+{{- end }}
