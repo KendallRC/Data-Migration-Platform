@@ -1,0 +1,8 @@
+regexprocessor:
+  enabled: true
+
+orquestador:
+  enabled: false
+
+mysqlconnector:
+  enabled: false
