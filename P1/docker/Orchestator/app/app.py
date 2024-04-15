@@ -4,25 +4,61 @@ import time
 import pymysql
 import pika
 import json
-
+import os
 
 portRabbit = 5672
-hostRabbit = "rabbit-sv"
+RABBIT_MQ_PASSWORD=os.getenv('RABBITMQ_DEFAULT_PASS')
+RABBIT_MQ_USER = os.getenv('RABBITMQ_DEFAULT_USER')
+RABBIT_HOST = os.getenv('RABBIT_MQ')
 
-#portRabbit = 30957
-#hostRabbit = "localhost"
+"""
+credentials = pika.PlainCredentials("IC4302", "dev")
+portRabbit = 31308
+RABBIT_HOST = "localhost"
+RABBIT_MQ_USER = "IC4302"
+RABBIT_MQ_PASSWORD = "dev"
+"""
 
-# Configuración de rabbit
-credentials = pika.PlainCredentials('IC4302', "dev")
 
-params = pika.ConnectionParameters(host=hostRabbit, port=portRabbit,credentials=credentials)
 
-#params = pika.ConnectionParameters(host='localhost', port=30957)
-topic = "extract"
+credentials = pika.PlainCredentials(RABBIT_MQ_USER, RABBIT_MQ_PASSWORD)
 
-# Configurar la conexión a Elasticsearch
-#es = Elasticsearch(['http://localhost:31220'])  # Reemplaza localhost con la dirección de tu clúster
-es = Elasticsearch(['http://elastic-sv:9200'])  # Reemplaza localhost con la dirección de tu clúster
+
+params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
+
+
+
+# Configuración de Elastic 
+
+ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
+ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
+ELASTIC_HOST = os.getenv('ELASTIC-SV')
+
+direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+
+"""
+RABBIT_MQ_USER = "IC4302"
+RABBIT_MQ_PASSWORD = "dev"
+
+direccion_cluster = 'http://' + "localhost" + ':30760'
+
+
+mysql_database = "dev"
+ELASTIC_USER = "IC4302"
+ELASTIC_PASSWORD = "dev"
+
+"""
+
+mysql_database = "dev"
+
+
+
+credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
+es = Elasticsearch([direccion_cluster], **credenciales)
+
+old_topic = ""
+
+#es = Elasticsearch([cadena_conexion])  # Reemplaza localhost con la dirección de tu clúster
 
 # Mantener un registro de los IDs de documentos ya procesados
 documentos_procesados = set()
@@ -41,13 +77,25 @@ def revisarIndiceJobs():
         for hit in res['hits']['hits']:
             documento = hit['_source']  # Obtener el documento completo
             documento_id = hit['_id']
+            job_id = hit['_source']['job_id']
 
             if documento_id not in documentos_procesados:
+
+                global topic
+
+                topic = obtenerDestinationQueue(job_id)
+                
                 # Realizar el proceso necesario para el nuevo documento
                 actualizar_estado(documento_id)
+                
                 documentos_procesados.add(documento_id)
                 
                 proceso_nuevo_documento(documento)
+
+                global old_topic
+
+                old_topic = topic
+                
         
         # Esperar antes de la próxima revisión
         time.sleep(10)  # Esperar 10 segundos antes de revisar de nuevo
@@ -80,6 +128,14 @@ def proceso_nuevo_documento(documento):
     user = primer_data_source.get('usuario')
     password = primer_data_source.get('password')
 
+    """
+    host = "localhost"
+    port = 30001
+    user = "IC4302"
+    password = "dev"
+
+    """
+
     total_registros = int(execute_query(host, user, port, password, query))
 
 
@@ -97,24 +153,57 @@ def proceso_nuevo_documento(documento):
 
     global listaMensajes
 
+
+    if(old_topic != "" and old_topic != topic):
+       sendMessagesRabbit(old_topic, listaMensajes[0]["job_id"], listaMensajes[0]["group_id"])
+       
+       time.sleep(2)
+
     for mensage in listaMensajes:
       
-        sendMessagesRabbit(mensage["job_id"], mensage["group_id"])
+        sendMessagesRabbit(topic, mensage["job_id"], mensage["group_id"])
+        
 
     listaMensajes = []
 
     
 
 
+
+def obtenerDestinationQueue(job_id):
+
+    # Definir la consulta de búsqueda
+    query = {
+        "query": {
+            "match_all": {}  # Obtener todos los documentos
+        },
+          
+    }
+
+
+    # Realizar la consulta de búsqueda al índice "jobs"
+    try:
+        search_results = es.search(index='jobs', body=query)
+        hits = search_results['hits']['hits']
+
+        # Recorrer los resultados e imprimir el valor específico de "source_queue" dentro de "stages"
+        for hit in hits:
+            if(job_id == "" or hit['_source']['job_id'] == job_id):
+                stages = hit['_source']['stages']
+                for stage in stages:
+                    if stage.get('name') == 'extract':  # Verificar si el nombre de la etapa es "extract"
+                        source_queue_value = stage.get('source_queue')
+                    
+                        return source_queue_value
+
+    except Exception as e:
+        print("Error al realizar la búsqueda en Elasticsearch:", e)
+
     
 
 def execute_query(mysql_host, mysql_user, mysql_port, mysql_password, query):
 
-    #mysql_host = "localhost"
-    #mysql_user = "IC4302"
-    #mysql_port = 30001
-    #mysql_password = "dev"
-
+   
     query = f"SELECT COUNT(1) FROM ({query})" f" AS subconsulta"
 
     # Configurar la conexión a la base de datos MariaDB
@@ -145,11 +234,13 @@ def execute_query(mysql_host, mysql_user, mysql_port, mysql_password, query):
 
 
 def setDocumentsElastic(cantGroups, group_size, job_id):
-
+    
     offset = 0
 
 
     for i in range(cantGroups):
+
+        
 
         group_id = job_id + "-" + str(offset)
 
@@ -176,13 +267,15 @@ def setDocumentsElastic(cantGroups, group_size, job_id):
 
         global listaMensajes
 
+        
+
         listaMensajes.append({"job_id": job_id, "group_id": group_id})
 
         
 
         
 
-def sendMessagesRabbit(job_id, group_id):
+def sendMessagesRabbit(topic, job_id, group_id):
     # Establece los parámetros de conexión
 
     try:
