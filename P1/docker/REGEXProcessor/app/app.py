@@ -156,7 +156,7 @@ def generateCallback(destination_queue,field,field_name,regex_expression,group,j
                 print('Mensaje enviado: ', json_data)
             else:
                 print('Mensaje recibido: ',split)
-                getValores2(split.get('job_id'),split.get('group_id'))
+                getValores2(split.get('job_id'),split.get('group_id'),destination_queue)
         except: 
             print('')   
     return callback
@@ -189,7 +189,7 @@ def getValores(job_id):
     print(' [*] Esperando mensajes. Presiona CTRL+C para salir.')
     channel.start_consuming()
    
-def getValores2(job_id,group_id):
+def getValores2(job_id,group_id,old_queue):
     source_queue= getValueTransformation(job_id,'source_queue')
     regex_config= getValueTransformation(job_id,'regex_config')
     regex_expression= regex_config['regex_expression']
@@ -204,11 +204,11 @@ def getValores2(job_id,group_id):
     
     procesar(group_id,field,field_name,regex_expression,group)
     channel2 = connection.channel()
-    channel2.queue_declare(queue=destination_queue)
+    channel2.queue_declare(queue=old_queue)
     json_data = {'job_id': job_id, "group_id": group_id}
     msg = json.dumps(json_data)
     channel2.basic_publish(exchange='',
-                                    routing_key=destination_queue,
+                                    routing_key=old_queue,
                                     body=msg)
     print('Mensaje enviado: ', json_data)
 
