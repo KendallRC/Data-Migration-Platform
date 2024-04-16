@@ -22,7 +22,6 @@ direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
 # Configura la conexión con Elasticsearch
 
 credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
-direccion_cluster = 'https://elastic-sv:9200'
 try:
     es = Elasticsearch([direccion_cluster], **credenciales)
 except:
@@ -240,8 +239,11 @@ def verificarIndex():
     # Ciclo para verificar si el índice ha sido creado
     continuar = True
     while continuar:
+        
         if es.indices.exists(index=index_name):
+        
             resultado = es.search(index=index_name, body=query)
+      
             if resultado["hits"]["total"]["value"] > 0:
                 job_id = resultado["hits"]["hits"][0]["_source"]["job_id"]
                 getValores(job_id)
