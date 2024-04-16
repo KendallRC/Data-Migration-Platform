@@ -4,13 +4,32 @@ import pika
 import re
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
+import os
 
-# Configura la conexión con Elasticsearch
-es = Elasticsearch(['http://localhost:30930'])  # Reemplaza localhost con la dirección de tu clúster
+RABBIT_MQ_PASSWORD=os.getenv('RABBITMQ_DEFAULT_PASS') 
+RABBIT_MQ_USER=os.getenv('RABBITMQ_DEFAULT_USER')
+RABBIT_MQ=os.getenv('RABBIT_MQ')
+
 # Configura la conexión con RabbitMQ
-credit = pika.PlainCredentials(username='user', password='NloKtcYvlAfdJg7q')
+credit = pika.PlainCredentials(username=RABBIT_MQ_USER, password=RABBIT_MQ_PASSWORD)
 connection = pika.BlockingConnection(pika.ConnectionParameters(
-    host='localhost', port=5672, credentials=credit))
+    host=RABBIT_MQ, port=5672, credentials=credit))
+
+ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
+ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
+ELASTIC_HOST = os.getenv('ELASTIC-SV')
+direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+# Configura la conexión con Elasticsearch
+
+credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
+direccion_cluster = 'https://elastic-sv:9200'
+try:
+    es = Elasticsearch([direccion_cluster], **credenciales)
+except:
+    print('Error')
+
+
+
 '''
 Obtiene el valor indicado en value, este valor debe estar ubicado en un transformation de tipo regex_transform
 '''
@@ -30,8 +49,10 @@ def getValueTransformation(job_id, value):
               if transform.get('type') == 'regex_transform': 
                   valor = transform.get(value)
                   return valor
+
   except Exception as e:
         print("Error al realizar la búsqueda en Elasticsearch:", e)
+
 '''
 Obtiene el valor indicado en value, este valor debe estar ubicado en stages y el name del stage tiene
 que coincidir con el parametro name
@@ -92,7 +113,6 @@ para finalizar sube los cambios a elasticsearch
 def procesar(group_id, field, field_name, regex_expression, group):
     documents = getDocs(group_id)
     for doc in documents:
-      regex_expression = regex_expression
       resultado = re.search(regex_expression,doc[field])
       if resultado:
         resultado = resultado.group(int(group))
@@ -109,7 +129,6 @@ def procesar(group_id, field, field_name, regex_expression, group):
                 "docs": documents
             }
         },
-
         "query": {
             "match": {"group_id": group_id}
         }
@@ -124,7 +143,7 @@ def generateCallback(destination_queue,field,field_name,regex_expression,group,j
     def callback(ch, method, properties, body):
         try:
             split = json.loads(body)
-            if split.get('job_id') ==job_id:
+            if split.get('job_id') == job_id:
                 print('Mensaje recibido: ',split)
                 procesar(split.get('group_id'),field,field_name,regex_expression,group)
                 channel2 = connection.channel()
@@ -135,6 +154,9 @@ def generateCallback(destination_queue,field,field_name,regex_expression,group,j
                                                 routing_key=destination_queue,
                                                 body=msg)
                 print('Mensaje enviado: ', json_data)
+            else:
+                print('Mensaje recibido: ',split)
+                getValores2(split.get('job_id'),split.get('group_id'))
         except: 
             print('')   
     return callback
@@ -167,6 +189,41 @@ def getValores(job_id):
     print(' [*] Esperando mensajes. Presiona CTRL+C para salir.')
     channel.start_consuming()
    
+def getValores2(job_id,group_id):
+    source_queue= getValueTransformation(job_id,'source_queue')
+    regex_config= getValueTransformation(job_id,'regex_config')
+    regex_expression= regex_config['regex_expression']
+    regex_expression= getRegexExpression(regex_expression)
+    group= regex_config['group']   
+    field= regex_config['field']  
+    destination_queue= getValueTransformation(job_id,'destination_queue')
+    destination_queue= getDestinationQueue(job_id,destination_queue)
+    field_name= getValueTransformation(job_id,'field_name')
+    print('Campo fuente: ',field)      
+    print('Nuevo campo: ',field_name)
+    
+    procesar(group_id,field,field_name,regex_expression,group)
+    channel2 = connection.channel()
+    channel2.queue_declare(queue=destination_queue)
+    json_data = {'job_id': job_id, "group_id": group_id}
+    msg = json.dumps(json_data)
+    channel2.basic_publish(exchange='',
+                                    routing_key=destination_queue,
+                                    body=msg)
+    print('Mensaje enviado: ', json_data)
+
+    #rabbit consumer
+    if __name__ == "__main__":
+        callback = generateCallback(destination_queue,field,field_name,regex_expression,group,job_id)
+        callback("ch", "method", "properties", 'body')
+
+    channel = connection.channel()
+    channel.queue_declare(queue=source_queue)
+    channel.basic_consume(
+    queue=source_queue, on_message_callback=callback, auto_ack=True)
+    print(' [*] Esperando mensajes. Presiona CTRL+C para salir.')
+    channel.start_consuming()
+
 
 '''
 Verifica que exista el indice jobs
@@ -191,3 +248,6 @@ def verificarIndex():
                 continuar = False
 
 verificarIndex()
+
+
+
