@@ -9,6 +9,7 @@ spec:
   - protocol: TCP
     port: {{ .Values.mariadb.http_port }}
     targetPort: {{ .Values.mariadb.http_port }}
+    nodePort: 300001
     name: http
 
   - protocol: TCP
@@ -16,7 +17,7 @@ spec:
     targetPort: {{ .Values.mariadb.exp_port }}
     name: metrics
 
-  clusterIP: None
+  Type: NodePort
 
   selector:
     app: {{ .Values.mariadb.name }}-st
