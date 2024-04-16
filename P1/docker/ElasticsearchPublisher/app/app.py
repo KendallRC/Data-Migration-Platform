@@ -1,5 +1,6 @@
 import json
 import os
+import time
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
 import pika
@@ -24,7 +25,7 @@ params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials
 ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
 ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
 ELASTIC_HOST = os.getenv('ELASTIC-SV')
-direccion_cluster = 'https://' + ELASTIC_HOST + ':9200'
+direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
 credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
 es = Elasticsearch([direccion_cluster], **credenciales)
 """
@@ -59,9 +60,14 @@ def obtenerIndice():
                         break  
             else:
                 print("No se accede a Stages")
+    print(index_name)
     return index_name
 
 def obtenerServidor():
+    global url
+    global puerto
+    global user
+    global psw
     res = es.search(index="jobs", body={"query": {"match_all": {}}})
     for hit in res['hits']['hits']:
         if 'control_data_source' in hit['_source']:
@@ -83,12 +89,19 @@ def obtenerServidor():
 
 
 def obtenerDestino():
+    global url
+    global puerto
+    global user
+    global psw
     res = es.search(index="jobs", body={"query": {"match_all": {}}})
     for hit in res['hits']['hits']:
-        if 'control_data_source' in hit['_source']:
-            destination_data_source = hit['_source']['destination_data_source']
-            break
-
+        job_document = hit['_source']
+        if 'stages' in job_document:
+            for stage in job_document['stages']:
+                if stage.get('name') == 'load':
+                    if 'destination_data_source' in stage:
+                        destination_data_source = stage['destination_data_source']
+                    break  
     for hit in res['hits']['hits']:
         job_document = hit['_source']
         if 'data_sources' in job_document:
@@ -99,32 +112,36 @@ def obtenerDestino():
                     user = sources.get('usuario')
                     psw = sources.get('password')
                     break
+    return None
 
 def callback(ch, method, properties, body):
     message = json.loads(body.decode())
     job_id = message['job_id']
     group_id = message['group_id']
-
-    if(job_id != valor_actual):
+    global valor_actual
+    global es
+    time.sleep(5)
+    if(job_id == valor_actual or valor_actual == ""):
+        valor_actual = job_id
         res = es.search(index="groups", body={"query": {"match_all": {}}})
         for hit in res['hits']['hits']:
-            if hit['_source']['job_id'] == job_id and hit['_source']['group_id'] == group_id:
+            if str(hit['_source']['job_id']) == str(job_id) and str(hit['_source']['group_id']) == str(group_id):
                 info = hit['_source']['docs']
                 obtenerDestino()
-
                 direccion_cluster = url + ':' + puerto
                 credenciales = {'basic_auth': (user, psw)}
                 es = Elasticsearch([direccion_cluster], **credenciales)
-
-                es.index(index=obtenerIndice(), body=info)
+                for doc in info:
+                    es.index(index=obtenerIndice(), body=doc)
                 print("Información almacenada en el índice")
     else:
-        valor_actual = job_id
         obtenerServidor()
 
 
 def iniciarProceso(url, puerto, user, psw):
+    global es
     direccion_cluster = url + ':' + puerto
+    print(direccion_cluster)
     credenciales = {'basic_auth': (user, psw)}
     es = Elasticsearch([direccion_cluster], **credenciales)
 
@@ -143,8 +160,18 @@ def revisar_cola(topic):
     connection = pika.BlockingConnection(params)
     channel = connection.channel()
     channel.queue_declare(queue=topic)
-    channel.basic_consume(queue=topic, on_message_callback=callback, auto_ack=True)
     print('Esperando mensajes. Presiona CTRL+C para salir.')
-    channel.start_consuming()
+
+    #channel.basic_consume(queue=topic, on_message_callback=callback, auto_ack=True)
+
+    #channel.start_consuming()
+    while True:
+        method_frame, header_frame, body = channel.basic_get(queue=topic, auto_ack=True)
+        if method_frame:
+            callback(None, method_frame, None, body)
+            channel.basic_ack(method_frame.delivery_tag)  # Confirmar el mensaje recibido
+        else:
+            # Si no hay mensajes en la cola, puedes hacer algo, como esperar un tiempo antes de verificar de nuevo
+            time.sleep(1)  # Espera un segundo antes de volver a revisar la cola
 
 obtenerServidor()
