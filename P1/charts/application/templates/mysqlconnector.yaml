@@ -25,6 +25,20 @@ spec:
               cpu: "1"
               memory: "500Mi"
           command: ["python", "-u", "app.py"]
-{{- end }}
+          env:
+            - name: 'RABBITMQ_DEFAULT_USER'
+              value: IC4302
+            - name: 'RABBITMQ_DEFAULT_PASS'
+              value: dev
+            - name: 'RABBIT_MQ'
+              value: rabbit-sv
+            - name: 'ELASTIC-SV'
+              value: elastic-sv
+            - name: ELASTICSEARCH_USERNAME
+              value: IC4302
+            - name: ELASTICSEARCH_PASSWORD
+              value: dev
+{{- end }}           
+
 
 
