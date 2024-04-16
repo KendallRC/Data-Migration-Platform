@@ -6,3 +6,6 @@ orquestador:
 
 mysqlconnector:
   enabled: false
+
+elasticpublisher:
+  enabled: false
