@@ -77,9 +77,9 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
-              sleep 30  # Espera a que Elasticsearch esté disponible
+              sleep 80
               curl -XPUT -u {{ .Values.databases.username }}:{{ .Values.databases.password }} "http://elastic-sv:{{ .Values.elastic.http_port }}/jobs" -H 'Content-Type: application/json' -d '{}'
               curl -XPUT -u {{ .Values.databases.username }}:{{ .Values.databases.password }} "http://elastic-sv:{{ .Values.elastic.http_port }}/groups" -H 'Content-Type: application/json' -d '{}'
       restartPolicy: Never
-  backoffLimit: 4
+  backoffLimit: 3
 {{- end }}

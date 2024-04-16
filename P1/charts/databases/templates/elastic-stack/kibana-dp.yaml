@@ -24,5 +24,5 @@ spec:
           env:
             - name: KIBANA_ELASTICSEARCH_URL
               value: http://{{ .Values.elastic.name }}-sv:{{ .Values.elastic.http_port }}
-
+              
 {{- end }}
