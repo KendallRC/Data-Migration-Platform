@@ -16,7 +16,7 @@ spec:
     
       containers:
         - name: regex-processor
-          image: bamd/regex-processor
+          image: bamd/regex-processor:v11 
           resources:
             requests:
               cpu: "0.5"
@@ -28,9 +28,14 @@ spec:
           env:
             - name: 'RABBITMQ_DEFAULT_USER'
               value: IC4302
-
             - name: 'RABBITMQ_DEFAULT_PASS'
               value: dev
             - name: 'RABBIT_MQ'
               value: rabbit-sv
+            - name: 'ELASTIC-SV'
+              value: elastic-sv
+            - name: ELASTICSEARCH_USERNAME
+              value: IC4302
+            - name: ELASTICSEARCH_PASSWORD
+              value: dev
 {{- end }}
