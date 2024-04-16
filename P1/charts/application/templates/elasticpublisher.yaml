@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: elastic-publisher
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: elastic-publisher
+  template:
+    metadata:
+      labels:
+        app: elastic-publisher
+    spec:
+    
+      containers:
+        - name: elastic-publisher
+          image: manuelcalero27/elastic-publisher:v1
+          resources:
+            requests:
+              cpu: "0.5"
+              memory: "250Mi"
+            limits:
+              cpu: "1"
+              memory: "500Mi"
+          command: ["python", "-u", "app.py"]
