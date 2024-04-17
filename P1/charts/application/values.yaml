@@ -1,11 +1,11 @@
 regexprocessor:
-  enabled: true
+  enabled: false
 
 orquestador:
-  enabled: false
+  enabled: true
 
 mysqlconnector:
-  enabled: false
+  enabled: true
 
 elasticpublisher:
   enabled: false

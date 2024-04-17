@@ -11,7 +11,7 @@ databases:
 mariadb:
   enabled: true
   name: mariadb
-  image: mariadb:11.3.2
+  image: favargasc/mariadb:latest
   exp_image: prom/mysqld-exporter:v0.12.1
   vol_path: '/bitnami/mariadb'
   http_port: 3306
