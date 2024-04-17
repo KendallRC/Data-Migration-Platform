@@ -20,6 +20,7 @@ RABBIT_MQ_PASSWORD = "dev"
 
 credentials = pika.PlainCredentials(RABBIT_MQ_USER, RABBIT_MQ_PASSWORD)
 params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
+connection = pika.BlockingConnection(params)
 
 # Configuración de Elastic 
 ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
@@ -120,7 +121,7 @@ def callback(ch, method, properties, body):
     group_id = message['group_id']
     global valor_actual
     global es
-    time.sleep(5)
+    global connection
     if(job_id == valor_actual or valor_actual == ""):
         valor_actual = job_id
         res = es.search(index="groups", body={"query": {"match_all": {}}})
@@ -134,7 +135,11 @@ def callback(ch, method, properties, body):
                 for doc in info:
                     es.index(index=obtenerIndice(), body=doc)
                 print("Información almacenada en el índice")
+        es.delete_by_query(index="groups", body={"query": {"bool": {"must": [{"match": {"job_id": job_id}}, {"match": {"group_id": group_id}}]}}})
+        print("Documentos eliminados del índice 'groups'")
     else:
+        #connection.close()
+        #connection = pika.BlockingConnection(params)
         obtenerServidor()
 
 
@@ -157,7 +162,6 @@ def iniciarProceso(url, puerto, user, psw):
                     break  
 
 def revisar_cola(topic):
-    connection = pika.BlockingConnection(params)
     channel = connection.channel()
     channel.queue_declare(queue=topic)
     print('Esperando mensajes. Presiona CTRL+C para salir.')
@@ -171,7 +175,6 @@ def revisar_cola(topic):
             callback(None, method_frame, None, body)
             channel.basic_ack(method_frame.delivery_tag)  # Confirmar el mensaje recibido
         else:
-            # Si no hay mensajes en la cola, puedes hacer algo, como esperar un tiempo antes de verificar de nuevo
-            time.sleep(1)  # Espera un segundo antes de volver a revisar la cola
+            time.sleep(1)  
 
 obtenerServidor()
