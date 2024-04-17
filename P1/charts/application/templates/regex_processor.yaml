@@ -16,7 +16,7 @@ spec:
     
       containers:
         - name: regex-processor
-          image: bamd/regex-processor:v13
+          image: bamd/regex-processor:v17
           resources:
             requests:
               cpu: "0.5"
