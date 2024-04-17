@@ -5,6 +5,7 @@ import re
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
 import os
+import time
 
 RABBIT_MQ_PASSWORD=os.getenv('RABBITMQ_DEFAULT_PASS') 
 RABBIT_MQ_USER=os.getenv('RABBITMQ_DEFAULT_USER')
@@ -27,8 +28,13 @@ try:
 except:
     print('Error')
 
-
-
+job_id_actual= ''
+destination_queue_actual= ''
+field_actual= ''
+field_name_actual= ''
+regex_expression_actual= ''
+group_actual = ''
+tiempo = 0
 '''
 Obtiene el valor indicado en value, este valor debe estar ubicado en un transformation de tipo regex_transform
 '''
@@ -89,9 +95,15 @@ def getDestinationQueue(job_id, destination_queue):
 Devuelve todos los docs pertenecientes al group_id
 '''
 def getDocs(group_id):
+  print(group_id)
   query = {
-          "query":{"match": {"group_id": group_id}}}
+          "query": {
+             "match": {
+            "group_id.keyword": group_id
+        }
+        }}
   resultados = es.search(index='groups', body=query)
+  print(resultados['hits']['hits'][0]['_source']['group_id'])
   resultados = resultados['hits']['hits'][0]['_source']['docs']
   return resultados
 
@@ -102,6 +114,7 @@ def getRegexExpression(regex_expression):
   patron = r"^.* (.*?) .*$"
   resultado = re.search(patron,regex_expression)
   regex_expression= resultado.group(1)
+  regex_expression = regex_expression.replace(" ", "")
   return regex_expression
 
 '''
@@ -110,6 +123,7 @@ obtiene el group que se le indica y crea un nuevo campo en elasticsearch
 para finalizar sube los cambios a elasticsearch
 '''
 def procesar(group_id, field, field_name, regex_expression, group):
+    global tiempo
     documents = getDocs(group_id)
     for doc in documents:
       resultado = re.search(regex_expression,doc[field])
@@ -129,41 +143,61 @@ def procesar(group_id, field, field_name, regex_expression, group):
             }
         },
         "query": {
-            "match": {"group_id": group_id}
+             "term": {"group_id.keyword": group_id}
         }
     }
     es.update_by_query(index="groups", body=script)
+    time.sleep(tiempo)
 
 
 '''
 Consumer Rabbit
 '''
-def generateCallback(destination_queue,field,field_name,regex_expression,group,job_id):
-    def callback(ch, method, properties, body):
+
+def callback(ch, method, properties, body):
+        global job_id_actual,field_actual,field_name_actual,regex_expression_actual,group_actual,destination_queue_actual
+        field = field_actual
+        field_name = field_name_actual
+        regex_expression = regex_expression_actual
+        group = group_actual
+        split = 0
         try:
             split = json.loads(body)
-            if split.get('job_id') == job_id:
+
+            if split.get('job_id') == job_id_actual:
                 print('Mensaje recibido: ',split)
                 procesar(split.get('group_id'),field,field_name,regex_expression,group)
-                channel2 = connection.channel()
-                channel2.queue_declare(queue=destination_queue)
+                channel4 = connection.channel()
+                channel4.queue_declare(queue=destination_queue_actual)
                 json_data = {'job_id': split.get('job_id'), "group_id": split.get("group_id")}
                 msg = json.dumps(json_data)
-                channel2.basic_publish(exchange='',
-                                                routing_key=destination_queue,
+                channel4.basic_publish(exchange='',
+                                                routing_key=destination_queue_actual,
                                                 body=msg)
                 print('Mensaje enviado: ', json_data)
+                
+                
             else:
                 print('Mensaje recibido: ',split)
-                getValores2(split.get('job_id'),split.get('group_id'),destination_queue)
+                getValores2(split.get('job_id'),split.get('group_id'),destination_queue_actual)
         except: 
-            print('')   
-    return callback
+            print('error') 
+
 '''
 Funcion que consigue todos los valores para hacer el procesado
 '''
 
 def getValores(job_id):
+    global job_id_actual,destination_queue_actual,field_actual,field_name_actual,regex_expression_actual,group_actual 
+    job_id_actual = job_id
+    
+    valor = 'regex_expression'
+    regex_config= getValueTransformation(job_id,'regex_config')
+    regex_expression= getValueTransformation(job_id,valor)
+    print('valor', regex_expression)
+    if regex_expression == None:
+        regex_expression = regex_config[valor]
+    print('valor', regex_expression)
     source_queue= getValueTransformation(job_id,'source_queue')
     regex_config= getValueTransformation(job_id,'regex_config')
     regex_expression= regex_config['regex_expression']
@@ -172,15 +206,17 @@ def getValores(job_id):
     field= regex_config['field']  
     destination_queue= getValueTransformation(job_id,'destination_queue')
     destination_queue= getDestinationQueue(job_id,destination_queue)
+    print('destination queue',source_queue)
     field_name= getValueTransformation(job_id,'field_name')
     print('Campo fuente: ',field)      
     print('Nuevo campo: ',field_name)
-    
+    destination_queue_actual = destination_queue
+    field_actual = field
+    field_name_actual= field_name 
+    regex_expression_actual = regex_expression
+    group_actual = group
     #rabbit consumer
-    if __name__ == "__main__":
-        callback = generateCallback(destination_queue,field,field_name,regex_expression,group,job_id)
-        callback("ch", "method", "properties", 'body')
-
+    
     channel = connection.channel()
     channel.queue_declare(queue=source_queue)
     channel.basic_consume(
@@ -189,6 +225,9 @@ def getValores(job_id):
     channel.start_consuming()
    
 def getValores2(job_id,group_id,old_queue):
+    global connection
+    global job_id_actual,destination_queue_actual,field_actual,field_name_actual,regex_expression_actual,group_actual
+    job_id_actual = job_id
     source_queue= getValueTransformation(job_id,'source_queue')
     regex_config= getValueTransformation(job_id,'regex_config')
     regex_expression= regex_config['regex_expression']
@@ -200,8 +239,12 @@ def getValores2(job_id,group_id,old_queue):
     field_name= getValueTransformation(job_id,'field_name')
     print('Campo fuente: ',field)      
     print('Nuevo campo: ',field_name)
-    
     procesar(group_id,field,field_name,regex_expression,group)
+    destination_queue_actual = destination_queue
+    field_actual = field
+    field_name_actual= field_name 
+    regex_expression_actual = regex_expression
+    group_actual = group
     channel2 = connection.channel()
     channel2.queue_declare(queue=old_queue)
     json_data = {'job_id': job_id, "group_id": group_id}
@@ -210,12 +253,19 @@ def getValores2(job_id,group_id,old_queue):
                                     routing_key=old_queue,
                                     body=msg)
     print('Mensaje enviado: ', json_data)
+    channel3 = connection.channel()
+    channel3.queue_declare(queue=destination_queue)
+    channel3.basic_publish(exchange='',
+                                    routing_key=destination_queue,
+                                    body=msg)
+    
+    print('Mensaje enviado: ', json_data)
 
     #rabbit consumer
-    if __name__ == "__main__":
-        callback = generateCallback(destination_queue,field,field_name,regex_expression,group,job_id)
-        callback("ch", "method", "properties", 'body')
-
+        
+    connection.close()
+    connection = pika.BlockingConnection(pika.ConnectionParameters(
+    host=RABBIT_MQ, port=5672, credentials=credit))
     channel = connection.channel()
     channel.queue_declare(queue=source_queue)
     channel.basic_consume(
@@ -250,6 +300,3 @@ def verificarIndex():
                 continuar = False
 
 verificarIndex()
-
-
-
