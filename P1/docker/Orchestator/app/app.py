@@ -43,11 +43,13 @@ RABBIT_MQ_PASSWORD = "dev"
 direccion_cluster = 'http://' + "localhost" + ':30760'
 
 
+
 mysql_database = "dev"
 ELASTIC_USER = "IC4302"
 ELASTIC_PASSWORD = "dev"
-
 """
+
+
 
 mysql_database = "dev"
 
@@ -56,7 +58,10 @@ mysql_database = "dev"
 credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
 es = Elasticsearch([direccion_cluster], **credenciales)
 
+job_id_actual = ""
+
 old_topic = ""
+
 
 #es = Elasticsearch([cadena_conexion])  # Reemplaza localhost con la dirección de tu clúster
 
@@ -83,6 +88,8 @@ def revisarIndiceJobs():
 
                 global topic
 
+                global old_topic
+
                 topic = obtenerDestinationQueue(job_id)
                 
                 # Realizar el proceso necesario para el nuevo documento
@@ -90,9 +97,11 @@ def revisarIndiceJobs():
                 
                 documentos_procesados.add(documento_id)
                 
-                proceso_nuevo_documento(documento)
+                proceso_nuevo_documento(documento, job_id)
 
-                global old_topic
+                global job_id_actual
+
+                job_id_actual = job_id
 
                 old_topic = topic
                 
@@ -109,7 +118,10 @@ def actualizar_estado(documento_id):
 
 
 
-def proceso_nuevo_documento(documento):
+# ------------------------------------------------------ FUNCION PRINCIPAL  ---------------------------------------------------
+
+
+def proceso_nuevo_documento(documento, job_id):
     # Imprimir el documento completo para verificar su estructura
   
     # Obtener el valor de root.source.data_source
@@ -133,7 +145,6 @@ def proceso_nuevo_documento(documento):
     port = 30001
     user = "IC4302"
     password = "dev"
-
     """
 
     total_registros = int(execute_query(host, user, port, password, query))
@@ -154,10 +165,8 @@ def proceso_nuevo_documento(documento):
     global listaMensajes
 
 
-    if(old_topic != "" and old_topic != topic):
+    if(job_id_actual != "" and job_id_actual != job_id):
        sendMessagesRabbit(old_topic, listaMensajes[0]["job_id"], listaMensajes[0]["group_id"])
-       
-       time.sleep(2)
 
     for mensage in listaMensajes:
       
@@ -168,6 +177,8 @@ def proceso_nuevo_documento(documento):
 
     
 
+
+# ------------------------------------------------------ OBTENER DESTINATION QUEOUE ---------------------------------------------------
 
 
 def obtenerDestinationQueue(job_id):
@@ -201,6 +212,9 @@ def obtenerDestinationQueue(job_id):
 
     
 
+# ------------------------------------------------------ EJECUTAR EL QUERY DE MARIADB ---------------------------------------------------
+
+
 def execute_query(mysql_host, mysql_user, mysql_port, mysql_password, query):
 
    
@@ -231,6 +245,9 @@ def execute_query(mysql_host, mysql_user, mysql_port, mysql_password, query):
     except Exception as e:
         print("Error al ejecutar la consulta en MariaDB:", e)
         return None
+
+
+# ------------------------------------------------------ ENVIAR DOCUMENTOS A ELASTIC  ---------------------------------------------------
 
 
 def setDocumentsElastic(cantGroups, group_size, job_id):
@@ -272,6 +289,8 @@ def setDocumentsElastic(cantGroups, group_size, job_id):
         listaMensajes.append({"job_id": job_id, "group_id": group_id})
 
         
+
+# ------------------------------------------------------ ENVIAR MENSAJES A RABBIT  ---------------------------------------------------
 
         
 
