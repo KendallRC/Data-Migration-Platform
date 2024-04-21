@@ -34,7 +34,7 @@ field_actual= ''
 field_name_actual= ''
 regex_expression_actual= ''
 group_actual = ''
-tiempo = 0
+tiempo = 0.2
 '''
 Obtiene el valor indicado en value, este valor debe estar ubicado en un transformation de tipo regex_transform
 '''
@@ -124,7 +124,16 @@ para finalizar sube los cambios a elasticsearch
 '''
 def procesar(group_id, field, field_name, regex_expression, group):
     global tiempo
-    documents = getDocs(group_id)
+    condicion = True
+    documents = ''
+    while condicion:
+        try:
+            documents = getDocs(group_id)
+            condicion = False
+        except:
+            print('Esperando la creacion del documento')
+            time.sleep(tiempo)
+    
     for doc in documents:
       resultado = re.search(regex_expression,doc[field])
       if resultado:
@@ -146,8 +155,15 @@ def procesar(group_id, field, field_name, regex_expression, group):
              "term": {"group_id.keyword": group_id}
         }
     }
-    es.update_by_query(index="groups", body=script)
-    time.sleep(tiempo)
+    condicion = True
+    while condicion:
+        try:
+            es.update_by_query(index="groups", body=script)
+            condicion = False
+        except:
+            print('Esperando a que se actualice el documento')
+            time.sleep(tiempo)
+  
 
 
 '''
