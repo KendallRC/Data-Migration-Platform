@@ -50,70 +50,81 @@ user = ""
 psw = ""
 # ---------------------------------------------- REVISAR EL INDICE GROUPS -----------------------------------------------------------
 def obtenerIndice():
-    res = es.search(index="jobs", body={"query": {"match_all": {}}})
-    for hit in res['hits']['hits']:
-            job_document = hit['_source']
-            if 'stages' in job_document:
-                for stage in job_document['stages']:
-                    if stage.get('name') == 'load':
-                        if 'index_name' in stage:
-                            index_name = stage['index_name']
-                        break  
-            else:
-                print("No se accede a Stages")
-    print(index_name)
-    return index_name
+    try:
+        res = es.search(index="jobs", body={"query": {"match_all": {}}})
+        for hit in res['hits']['hits']:
+                job_document = hit['_source']
+                if 'stages' in job_document:
+                    for stage in job_document['stages']:
+                        if stage.get('name') == 'load':
+                            if 'index_name' in stage:
+                                index_name = stage['index_name']
+                            break  
+                else:
+                    print("No se accede a Stages")
+        print(index_name)
+        return index_name
+    except ConnectionError as e:
+        print("No se pudo establecer la conexión con Elasticsearch:", e)
+        obtenerIndice()
 
 def obtenerServidor():
     global url
     global puerto
     global user
     global psw
-    res = es.search(index="jobs", body={"query": {"match_all": {}}})
-    for hit in res['hits']['hits']:
-        if 'control_data_source' in hit['_source']:
-            control_data_source = hit['_source']['control_data_source']
-            break
-
-    for hit in res['hits']['hits']:
-        job_document = hit['_source']
-        if 'data_sources' in job_document:
-            for sources in job_document['data_sources']:
-                if sources.get('name') == control_data_source:
-                    url = sources.get('url')
-                    puerto = sources.get('port')
-                    user = sources.get('usuario')
-                    psw = sources.get('password')
-                    break
-    #Conectar a destino y obtener valores del data_sources de elastic
-    iniciarProceso(url, puerto, user, psw)
-
-
+    try:
+        res = es.search(index="jobs", body={"query": {"match_all": {}}})
+        for hit in res['hits']['hits']:
+            if 'control_data_source' in hit['_source']:
+                control_data_source = hit['_source']['control_data_source']
+                break
+    
+        for hit in res['hits']['hits']:
+            job_document = hit['_source']
+            if 'data_sources' in job_document:
+                for sources in job_document['data_sources']:
+                    if sources.get('name') == control_data_source:
+                        url = sources.get('url')
+                        puerto = sources.get('port')
+                        user = sources.get('usuario')
+                        psw = sources.get('password')
+                        break
+        #Conectar a destino y obtener valores del data_sources de elastic
+        iniciarProceso(url, puerto, user, psw)
+    except ConnectionError as e:
+        print("No se pudo establecer la conexión con Elasticsearch:", e)
+        obtenerServidor()
+        
 def obtenerDestino():
     global url
     global puerto
     global user
     global psw
-    res = es.search(index="jobs", body={"query": {"match_all": {}}})
-    for hit in res['hits']['hits']:
-        job_document = hit['_source']
-        if 'stages' in job_document:
-            for stage in job_document['stages']:
-                if stage.get('name') == 'load':
-                    if 'destination_data_source' in stage:
-                        destination_data_source = stage['destination_data_source']
-                    break  
-    for hit in res['hits']['hits']:
-        job_document = hit['_source']
-        if 'data_sources' in job_document:
-            for sources in job_document['data_sources']:
-                if sources.get('name') == destination_data_source:
-                    url = sources.get('url')
-                    puerto = sources.get('port')
-                    user = sources.get('usuario')
-                    psw = sources.get('password')
-                    break
-    return None
+    try:
+        res = es.search(index="jobs", body={"query": {"match_all": {}}})
+        for hit in res['hits']['hits']:
+            job_document = hit['_source']
+            if 'stages' in job_document:
+                for stage in job_document['stages']:
+                    if stage.get('name') == 'load':
+                        if 'destination_data_source' in stage:
+                            destination_data_source = stage['destination_data_source']
+                        break  
+        for hit in res['hits']['hits']:
+            job_document = hit['_source']
+            if 'data_sources' in job_document:
+                for sources in job_document['data_sources']:
+                    if sources.get('name') == destination_data_source:
+                        url = sources.get('url')
+                        puerto = sources.get('port')
+                        user = sources.get('usuario')
+                        psw = sources.get('password')
+                        break
+        return None
+    except ConnectionError as e:
+        print("No se pudo establecer la conexión con Elasticsearch:", e)
+        obtenerDestino()
 
 def callback(ch, method, properties, body):
     message = json.loads(body.decode())
@@ -122,26 +133,29 @@ def callback(ch, method, properties, body):
     global valor_actual
     global es
     global connection
-    if(job_id == valor_actual or valor_actual == ""):
-        valor_actual = job_id
-        res = es.search(index="groups", body={"query": {"match_all": {}}})
-        for hit in res['hits']['hits']:
-            if str(hit['_source']['job_id']) == str(job_id) and str(hit['_source']['group_id']) == str(group_id):
-                info = hit['_source']['docs']
-                obtenerDestino()
-                direccion_cluster = url + ':' + puerto
-                credenciales = {'basic_auth': (user, psw)}
-                es = Elasticsearch([direccion_cluster], **credenciales)
-                for doc in info:
-                    es.index(index=obtenerIndice(), body=doc)
-                print("Información almacenada en el índice")
-        es.delete_by_query(index="groups", body={"query": {"bool": {"must": [{"match": {"job_id": job_id}}, {"match": {"group_id": group_id}}]}}})
-        print("Documentos eliminados del índice 'groups'")
-    else:
-        #connection.close()
-        #connection = pika.BlockingConnection(params)
-        obtenerServidor()
-
+    try:
+        if(job_id == valor_actual or valor_actual == ""):
+            valor_actual = job_id
+            res = es.search(index="groups", body={"query": {"match_all": {}}})
+            for hit in res['hits']['hits']:
+                if str(hit['_source']['job_id']) == str(job_id) and str(hit['_source']['group_id']) == str(group_id):
+                    info = hit['_source']['docs']
+                    obtenerDestino()
+                    direccion_cluster = url + ':' + puerto
+                    credenciales = {'basic_auth': (user, psw)}
+                    es = Elasticsearch([direccion_cluster], **credenciales)
+                    for doc in info:
+                        es.index(index=obtenerIndice(), body=doc)
+                    print("Información almacenada en el índice")
+            es.delete_by_query(index="groups", body={"query": {"bool": {"must": [{"match": {"job_id": job_id}}, {"match": {"group_id": group_id}}]}}})
+            print("Documentos eliminados del índice 'groups'")
+        else:
+            #connection.close()
+            #connection = pika.BlockingConnection(params)
+            obtenerServidor()
+    except ConnectionError as e:
+        print("No se pudo establecer la conexión con Elasticsearch:", e)
+        callback(ch, method, properties, body)
 
 def iniciarProceso(url, puerto, user, psw):
     global es
@@ -149,17 +163,20 @@ def iniciarProceso(url, puerto, user, psw):
     print(direccion_cluster)
     credenciales = {'basic_auth': (user, psw)}
     es = Elasticsearch([direccion_cluster], **credenciales)
-
-    res = es.search(index="jobs", body={"query": {"match_all": {}}})
-    for hit in res['hits']['hits']:
-        job_document = hit['_source']
-        if 'stages' in job_document:
-            for stage in job_document['stages']:
-                if stage.get('name') == 'load':
-                    if 'source_queue' in stage:
-                        source_queue = stage['source_queue']
-                        revisar_cola(source_queue)
-                    break  
+    try:
+        res = es.search(index="jobs", body={"query": {"match_all": {}}})
+        for hit in res['hits']['hits']:
+            job_document = hit['_source']
+            if 'stages' in job_document:
+                for stage in job_document['stages']:
+                    if stage.get('name') == 'load':
+                        if 'source_queue' in stage:
+                            source_queue = stage['source_queue']
+                            revisar_cola(source_queue)
+                        break  
+    except ConnectionError as e:
+        print("No se pudo establecer la conexión con Elasticsearch:", e)
+        iniciarProceso(url, puerto, user, psw)
 
 def revisar_cola(topic):
     channel = connection.channel()
