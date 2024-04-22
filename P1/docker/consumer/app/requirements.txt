@@ -1,3 +1,2 @@
-pika
-elasticsearch
+flask
 prometheus-client

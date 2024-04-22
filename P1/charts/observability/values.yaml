@@ -10,7 +10,7 @@ observability:
 prometheus:
   enabled: true
   name: prometheus
-  image: bitnami/prometheus:latest
+  image: favargasc/prometheus:latest
   http_port: 9090
 
 grafana:

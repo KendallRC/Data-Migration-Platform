@@ -1,48 +1,35 @@
+from flask import Flask
+from prometheus_client import Counter, Histogram, generate_latest
+from flask import Response
+import threading
 import time
-import os
-import sys
-import pika
-from datetime import datetime
-from elasticsearch import Elasticsearch
-import hashlib
-import json
-from prometheus_client import start_http_server, Summary, Counter, Gauge, Histogram, Info, Enum
-import prometheus_client
+import random
 
+app = Flask(__name__)
 
-prometheus_client.REGISTRY.unregister(prometheus_client.GC_COLLECTOR)
-prometheus_client.REGISTRY.unregister(prometheus_client.PLATFORM_COLLECTOR)
-prometheus_client.REGISTRY.unregister(prometheus_client.PROCESS_COLLECTOR)
+groups_processed_total = Counter('groups_processed_total', 'Total number of processed groups')
+group_processing_time = Histogram('group_processing_time_seconds', 'Processing time of groups in seconds')
+total_processing_time = Counter('total_processing_time_seconds', 'Total processing time of all groups')
 
-hostname = os.getenv('HOSTNAME')
+# función principal que se encarga de procesar los grupos
+def where_the_group_is_processed():
+    while True:
+        start_time = time.time()
+        print("The group is processing...")
+        time.sleep(random.uniform(0, 5))  # simulación del procesamiento de cada grupo
+        print('The group has been processed!')
+        end_time = time.time()
+        group_processing_time.observe(end_time - start_time)  # Processing time for each group in seconds
+        groups_processed_total.inc()  # Total number of processed groups counter
+        total_processing_time.inc(end_time - start_time)
 
-processed_docs_count = Counter('processed_messages_count', 'Number of processed docs', ['pod'])
+# Iniciar un hilo para ejecutar where_the_group_is_processed
+processing_thread = threading.Thread(target=where_the_group_is_processed)
+processing_thread.start()
 
+@app.route('/metrics')
+def metrics():
+    return Response(generate_latest(), mimetype='text/plain')
 
-def callback(ch, method, properties, body):
-    processed_docs_count.labels(str(hostname)).inc()
-    json_object = json.loads(body)
-    resp = client.index(index=ESINDEX, id=hashlib.md5(body).hexdigest(), document=json_object)
-    print(resp)
-    print(" [x] Received %r" % body)
-
-DATA=os.getenv('DATAFROMK8S')
-RABBIT_MQ=os.getenv('RABBITMQ')
-RABBIT_MQ_PASSWORD=os.getenv('RABBITPASS')
-QUEUE_NAME=os.getenv('RABBITQUEUE')
-ESENDPOINT=os.getenv('ESENDPOINT')
-ESPASSWORD=os.getenv('ESPASSWORD')
-ESINDEX=os.getenv('ESINDEX')
-
-
-client = Elasticsearch("https://"+ESENDPOINT+":9200", basic_auth=("elastic", ESPASSWORD), verify_certs=False)
-
-credentials = pika.PlainCredentials('user', RABBIT_MQ_PASSWORD)
-parameters = pika.ConnectionParameters(host=RABBIT_MQ, credentials=credentials) 
-connection = pika.BlockingConnection(parameters)
-channel = connection.channel()
-channel.queue_declare(queue=QUEUE_NAME)
-channel.basic_consume(queue=QUEUE_NAME, on_message_callback=callback, auto_ack=True)
-start_http_server(8000)
-print(' [*] Waiting for messages. To exit press CTRL+C')
-channel.start_consuming()
+if __name__ == '__main__':
+    app.run(host='localhost', port=8090)

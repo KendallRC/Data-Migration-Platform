@@ -4,23 +4,16 @@ global:
   evaluation_interval: "15s"
 
 scrape_configs:
-  - job_name: "prometheus"
-    static_configs:
-      - targets: ["prometheus:9090"]
+- job_name: 'prometheus'
+  static_configs:
+  - targets: ['prometheus:9090']
 
-  - job_name: "flask-app"
-    static_configs:
-      - targets: ["app-service:5000"]
-        labels:
-          app: flask-app
-    metrics_path: /metrics
-
-  - job_name: "redis-app"
-    static_configs:
-      - targets: ["redis-service:9121"]
-        labels:
-          app: redis-app
-    metrics_path: /metrics
+- job_name: 'example-app'
+  static_configs:
+  - targets: ['app-sv:8090']
+    labels:
+      app: example-app
+  metrics_path: /metrics
 
 remote_write:
-  - url: "http://grafana:9090/write"
+- url: "http://grafana:9090/write"
