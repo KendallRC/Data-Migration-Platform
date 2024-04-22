@@ -27,8 +27,7 @@ ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
 ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
 ELASTIC_HOST = os.getenv('ELASTIC-SV')
 direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
-credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
-es = Elasticsearch([direccion_cluster], **credenciales)
+
 """
 RABBIT_MQ_USER = "IC4302"
 RABBIT_MQ_PASSWORD = "dev"
@@ -37,6 +36,11 @@ mysql_database = "dev"
 ELASTIC_USER = "IC4302"
 ELASTIC_PASSWORD = "dev"
 """
+
+
+credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
+es = Elasticsearch([direccion_cluster], **credenciales)
+
 
 
 job_id = ""
@@ -73,28 +77,32 @@ def obtenerServidor():
     global puerto
     global user
     global psw
-    try:
-        res = es.search(index="jobs", body={"query": {"match_all": {}}})
-        for hit in res['hits']['hits']:
-            if 'control_data_source' in hit['_source']:
-                control_data_source = hit['_source']['control_data_source']
-                break
-    
-        for hit in res['hits']['hits']:
-            job_document = hit['_source']
-            if 'data_sources' in job_document:
-                for sources in job_document['data_sources']:
-                    if sources.get('name') == control_data_source:
-                        url = sources.get('url')
-                        puerto = sources.get('port')
-                        user = sources.get('usuario')
-                        psw = sources.get('password')
-                        break
-        #Conectar a destino y obtener valores del data_sources de elastic
-        iniciarProceso(url, puerto, user, psw)
-    except ConnectionError as e:
-        print("No se pudo establecer la conexión con Elasticsearch:", e)
-        obtenerServidor()
+    indicador = False
+    while(not indicador):
+        try:
+            res = es.search(index="jobs", body={"query": {"match_all": {}}})
+            for hit in res['hits']['hits']:
+                indicador = True
+                if 'control_data_source' in hit['_source']:
+                    control_data_source = hit['_source']['control_data_source']
+                    break
+        
+            for hit in res['hits']['hits']:
+                job_document = hit['_source']
+                if 'data_sources' in job_document:
+                    for sources in job_document['data_sources']:
+                        if sources.get('name') == control_data_source:
+                            url = sources.get('url')
+                            puerto = sources.get('port')
+                            user = sources.get('usuario')
+                            psw = sources.get('password')
+                            break
+            #Conectar a destino y obtener valores del data_sources de elastic
+            if(indicador):
+                iniciarProceso(url, puerto, user, psw)
+        except ConnectionError as e:
+            print("No se pudo establecer la conexión con Elasticsearch:", e)
+        
         
 def obtenerDestino():
     global url
@@ -160,7 +168,6 @@ def callback(ch, method, properties, body):
 def iniciarProceso(url, puerto, user, psw):
     global es
     direccion_cluster = url + ':' + puerto
-    print(direccion_cluster)
     credenciales = {'basic_auth': (user, psw)}
     es = Elasticsearch([direccion_cluster], **credenciales)
     try:
@@ -194,4 +201,5 @@ def revisar_cola(topic):
         else:
             time.sleep(1)  
 
-obtenerServidor()
+while(not obtenerServidor()):
+    obtenerServidor
