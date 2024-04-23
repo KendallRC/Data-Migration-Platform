@@ -1,6 +1,5 @@
-from flask import Flask
+from flask import Flask, Response
 from prometheus_client import Counter, Histogram, generate_latest
-from flask import Response
 import threading
 import time
 import random
@@ -32,4 +31,4 @@ def metrics():
     return Response(generate_latest(), mimetype='text/plain')
 
 if __name__ == '__main__':
-    app.run(host='localhost', port=8090)
+    app.run(host='0.0.0.0', port=8090)

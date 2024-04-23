@@ -47,6 +47,11 @@ spec:
             - name: {{ .Values.elastic.name }}-data
               mountPath: {{ .Values.elastic.vol_path}}
 
+        - name: {{ .Values.elastic.name }}-exp
+          image: {{ .Values.elastic.exp_image }}
+          ports:
+            - containerPort: {{ .Values.elastic.exp_port }}
+
   volumeClaimTemplates:
     - metadata:
         name: {{ .Values.elastic.name }}-data

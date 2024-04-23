@@ -1,4 +1,4 @@
-FROM bitnami/prometheus:latest
+FROM bitnami/prometheus:2.51.2
 
 COPY app/* /opt/bitnami/prometheus/conf/
 

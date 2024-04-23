@@ -9,9 +9,9 @@ databases:
   replics: 1
 
 mariadb:
-  enabled: true
+  enabled: false
   name: mariadb
-  image: favargasc/mariadb:latest
+  image: mariadb:11.3.2
   exp_image: prom/mysqld-exporter:v0.12.1
   vol_path: '/bitnami/mariadb'
   http_port: 3306
@@ -21,19 +21,23 @@ elastic:
   enabled: true
   name: elastic
   image: bitnami/elasticsearch:8.13.2-debian-12-r0
+  exp_image: bitnami/elasticsearch-exporter
   vol_path: '/bitnami/elasticsearch'
   http_port: 9200
   transport_port: 9300
+  exp_port: 9114
 
 kibana:
-  enabled: true
+  enabled: false
   name: kibana
   image: bitnami/kibana:8.13.2-debian-12-r0
   http_port: 5601
 
 rabbit:
-  enabled: true
+  enabled: false
   name: rabbit
   image: rabbitmq:3.13.1-management-alpine
+  exp_image: kbudde/rabbitmq-exporter
   http_port: 5672
+  exp_port: 9419
   mgr_port: 15672

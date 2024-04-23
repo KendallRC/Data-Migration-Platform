@@ -45,8 +45,23 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.rabbit.name }}-sec
                   key: password
-            - name: 'RABBIT_MQ'
-              value: 'rabbit-sv'
-               
-                  
+          # rabbitMQ Exporter
+        - name: {{ .Values.rabbit.name }}-exp
+          image: {{ .Values.rabbit.exp_image }}
+          ports:
+            - name: exporter
+              containerPort: {{ .Values.rabbit.exp_port }}
+          env:
+            - name: 'RABBIT_USER'
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.rabbit.name }}-sec
+                  key: username
+
+            - name: 'RABBIT_PASSWORD'
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.rabbit.name }}-sec
+                  key: password
+                        
 {{- end }}

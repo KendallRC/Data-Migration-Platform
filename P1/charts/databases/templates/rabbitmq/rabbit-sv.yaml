@@ -16,4 +16,7 @@ spec:
       port: {{ .Values.rabbit.mgr_port }}
       targetPort: {{ .Values.rabbit.mgr_port }}
            
+    - name: exporter
+      port: {{ .Values.rabbit.exp_port }}
+      targetPort: {{ .Values.rabbit.exp_port }}
 {{- end }}

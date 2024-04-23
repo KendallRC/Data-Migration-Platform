@@ -11,4 +11,10 @@ spec:
     - protocol: TCP
       port: {{ .Values.elastic.http_port }}
       targetPort: {{ .Values.elastic.http_port }}
+      name: http
+
+    - protocol: TCP
+      port: {{ .Values.elastic.exp_port }}
+      targetPort: {{ .Values.elastic.exp_port }}
+      name: exporter
 {{- end }}
