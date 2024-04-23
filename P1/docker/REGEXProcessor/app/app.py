@@ -177,27 +177,35 @@ def callback(ch, method, properties, body):
         regex_expression = regex_expression_actual
         group = group_actual
         split = 0
-        try:
-            split = json.loads(body)
+        
+        realizado = False
 
-            if split.get('job_id') == job_id_actual:
-                print('Mensaje recibido: ',split)
-                procesar(split.get('group_id'),field,field_name,regex_expression,group)
-                channel4 = connection.channel()
-                channel4.queue_declare(queue=destination_queue_actual)
-                json_data = {'job_id': split.get('job_id'), "group_id": split.get("group_id")}
-                msg = json.dumps(json_data)
-                channel4.basic_publish(exchange='',
-                                                routing_key=destination_queue_actual,
-                                                body=msg)
-                print('Mensaje enviado: ', json_data)
+        while(not realizado):
+            try:
+                split = json.loads(body)
+
+                if split.get('job_id') == job_id_actual:
+                    print('Mensaje recibido: ',split)
+                    procesar(split.get('group_id'),field,field_name,regex_expression,group)
+                    channel4 = connection.channel()
+                    channel4.queue_declare(queue=destination_queue_actual)
+                    json_data = {'job_id': split.get('job_id'), "group_id": split.get("group_id")}
+                    msg = json.dumps(json_data)
+                    channel4.basic_publish(exchange='',
+                                                    routing_key=destination_queue_actual,
+                                                    body=msg)
+                    print('Mensaje enviado: ', json_data)
+                    
+                    
+                else:
+                    print('Mensaje recibido: ',split)
+                    getValores2(split.get('job_id'),split.get('group_id'),destination_queue_actual)
                 
+                realizado = True
+            except: 
                 
-            else:
-                print('Mensaje recibido: ',split)
-                getValores2(split.get('job_id'),split.get('group_id'),destination_queue_actual)
-        except: 
-            print('error') 
+                realizado = False
+
 
 '''
 Funcion que consigue todos los valores para hacer el procesado
