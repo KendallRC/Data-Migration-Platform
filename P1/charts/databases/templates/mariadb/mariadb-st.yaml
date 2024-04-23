@@ -109,3 +109,25 @@ spec:
           requests:
             storage: {{ .Values.databases.memory }}
 {{- end }}
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-initdb-config
+data:
+  initdb.sql: |
+    -- initdb.sql
+    CREATE TABLE IF NOT EXISTS persona (
+        cedula INT PRIMARY KEY,
+        nombre VARCHAR(255),
+        id INT,
+        provincia VARCHAR(255),
+        Canton VARCHAR(255)
+    );
+
+    CREATE TABLE IF NOT EXISTS car (
+        id INT PRIMARY KEY,
+        owner int,
+        description VARCHAR(255)
+    );
