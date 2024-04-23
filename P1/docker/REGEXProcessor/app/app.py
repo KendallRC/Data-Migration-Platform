@@ -120,19 +120,18 @@ def procesar(group_id, field, field_name, regex_expression, group):
     while condicion:
         try:
             documents = getDocs(group_id)
+            for doc in documents:
+                resultado = re.search(regex_expression,doc[field])
+                if resultado:
+                    resultado = resultado.group(int(group))
+                    doc.update({field_name:resultado})
+                    print(doc)
+            else:
+                print('No se ha podido obtener el valor')
             condicion = False
         except:
             print('Esperando la creacion del documento')
             time.sleep(tiempo)
-    
-    for doc in documents:
-      resultado = re.search(regex_expression,doc[field])
-      if resultado:
-        resultado = resultado.group(int(group))
-        doc.update({field_name:resultado})
-        print(doc)
-      else:
-          print('No se ha podido obtener el valor')
     script = {
         "script": 
         {
