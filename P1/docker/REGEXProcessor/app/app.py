@@ -126,8 +126,8 @@ def procesar(group_id, field, field_name, regex_expression, group):
                     resultado = resultado.group(int(group))
                     doc.update({field_name:resultado})
                     print(doc)
-            else:
-                print('No se ha podido obtener el valor')
+                else:
+                    print('No se ha podido obtener el valor')
             condicion = False
         except:
             print('Esperando la creacion del documento')
