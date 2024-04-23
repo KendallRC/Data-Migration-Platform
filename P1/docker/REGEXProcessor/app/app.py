@@ -39,47 +39,38 @@ tiempo = 0.2
 Obtiene el valor indicado en value, este valor debe estar ubicado en un transformation de tipo regex_transform
 '''
 def getValueTransformation(job_id, value):
-  query = {
-          "query": {
-              "term": {"job_id": job_id}
-          },
-      }
+    query = {
+            "query": {
+                "term": {"job_id": job_id}
+            },
+        }
 
-  resultados = es.search(index='jobs', body=query)
-  try:
-    
-          datos_transformation = resultados["hits"]["hits"][0]["_source"]["stages"][1]["transformation"]
-          valor = ''
-          for transform in datos_transformation:
-              if transform.get('type') == 'regex_transform': 
-                  valor = transform.get(value)
-                  return valor
-
-  except Exception as e:
-        print("Error al realizar la búsqueda en Elasticsearch:", e)
+    resultados = es.search(index='jobs', body=query)
+    datos_transformation = resultados["hits"]["hits"][0]["_source"]["stages"][1]["transformation"]
+    valor = ''
+    for transform in datos_transformation:
+        if transform.get('type') == 'regex_transform': 
+            valor = transform.get(value)
+            return valor
 
 '''
 Obtiene el valor indicado en value, este valor debe estar ubicado en stages y el name del stage tiene
 que coincidir con el parametro name
 '''
 def getValueStage(job_id, value, name):
-  query = {
-          "query": {
-              "term": {"job_id": job_id}
-          },
-      }
+    query = {
+            "query": {
+                "term": {"job_id": job_id}
+            },
+        }
 
-  resultados = es.search(index='jobs', body=query)
-  try:
-          stages = resultados["hits"]["hits"][0]["_source"]["stages"]
-          valor = ''
-          for stage in stages:
-              if stage.get('name') == name: 
-                  valor = stage.get(value)
-                  return valor
-
-  except Exception as e:
-        print("Error al realizar la búsqueda en Elasticsearch:", e)
+    resultados = es.search(index='jobs', body=query)
+    stages = resultados["hits"]["hits"][0]["_source"]["stages"]
+    valor = ''
+    for stage in stages:
+        if stage.get('name') == name: 
+            valor = stage.get(value)
+            return valor
 
 '''
 Hace el proceso necesario para obtener el destination_queue
@@ -163,7 +154,7 @@ def procesar(group_id, field, field_name, regex_expression, group):
         except:
             print('Esperando a que se actualice el documento')
             time.sleep(tiempo)
-  
+    
 
 
 '''
@@ -177,35 +168,27 @@ def callback(ch, method, properties, body):
         regex_expression = regex_expression_actual
         group = group_actual
         split = 0
-        
-        realizado = False
+        try:
+            split = json.loads(body)
 
-        while(not realizado):
-            try:
-                split = json.loads(body)
-
-                if split.get('job_id') == job_id_actual:
-                    print('Mensaje recibido: ',split)
-                    procesar(split.get('group_id'),field,field_name,regex_expression,group)
-                    channel4 = connection.channel()
-                    channel4.queue_declare(queue=destination_queue_actual)
-                    json_data = {'job_id': split.get('job_id'), "group_id": split.get("group_id")}
-                    msg = json.dumps(json_data)
-                    channel4.basic_publish(exchange='',
-                                                    routing_key=destination_queue_actual,
-                                                    body=msg)
-                    print('Mensaje enviado: ', json_data)
-                    
-                    
-                else:
-                    print('Mensaje recibido: ',split)
-                    getValores2(split.get('job_id'),split.get('group_id'),destination_queue_actual)
+            if split.get('job_id') == job_id_actual:
+                print('Mensaje recibido: ',split)
+                procesar(split.get('group_id'),field,field_name,regex_expression,group)
+                channel4 = connection.channel()
+                channel4.queue_declare(queue=destination_queue_actual)
+                json_data = {'job_id': split.get('job_id'), "group_id": split.get("group_id")}
+                msg = json.dumps(json_data)
+                channel4.basic_publish(exchange='',
+                                                routing_key=destination_queue_actual,
+                                                body=msg)
+                print('Mensaje enviado: ', json_data)
                 
-                realizado = True
-            except: 
                 
-                realizado = False
-
+            else:
+                print('Mensaje recibido: ',split)
+                getValores2(split.get('job_id'),split.get('group_id'),destination_queue_actual)
+        except Exception as e: 
+            print('error',e) 
 
 '''
 Funcion que consigue todos los valores para hacer el procesado
@@ -218,10 +201,8 @@ def getValores(job_id):
     valor = 'regex_expression'
     regex_config= getValueTransformation(job_id,'regex_config')
     regex_expression= getValueTransformation(job_id,valor)
-    print('valor', regex_expression)
     if regex_expression == None:
         regex_expression = regex_config[valor]
-    print('valor', regex_expression)
     source_queue= getValueTransformation(job_id,'source_queue')
     regex_config= getValueTransformation(job_id,'regex_config')
     regex_expression= regex_config['regex_expression']
@@ -230,8 +211,9 @@ def getValores(job_id):
     field= regex_config['field']  
     destination_queue= getValueTransformation(job_id,'destination_queue')
     destination_queue= getDestinationQueue(job_id,destination_queue)
-    print('destination queue',source_queue)
     field_name= getValueTransformation(job_id,'field_name')
+    print('source queue',source_queue)
+    print('expresion', regex_expression)
     print('Campo fuente: ',field)      
     print('Nuevo campo: ',field_name)
     destination_queue_actual = destination_queue
@@ -252,15 +234,23 @@ def getValores2(job_id,group_id,old_queue):
     global connection
     global job_id_actual,destination_queue_actual,field_actual,field_name_actual,regex_expression_actual,group_actual
     job_id_actual = job_id
-    source_queue= getValueTransformation(job_id,'source_queue')
-    regex_config= getValueTransformation(job_id,'regex_config')
-    regex_expression= regex_config['regex_expression']
-    regex_expression= getRegexExpression(regex_expression)
-    group= regex_config['group']   
-    field= regex_config['field']  
-    destination_queue= getValueTransformation(job_id,'destination_queue')
-    destination_queue= getDestinationQueue(job_id,destination_queue)
-    field_name= getValueTransformation(job_id,'field_name')
+    condicion = True
+    while condicion:
+        try:
+            source_queue= getValueTransformation(job_id,'source_queue')
+            regex_config= getValueTransformation(job_id,'regex_config')
+            regex_expression= regex_config['regex_expression']
+            regex_expression= getRegexExpression(regex_expression)
+            group= regex_config['group']   
+            field= regex_config['field']  
+            destination_queue= getValueTransformation(job_id,'destination_queue')
+            destination_queue= getDestinationQueue(job_id,destination_queue)
+            field_name= getValueTransformation(job_id,'field_name')
+            condicion = False
+        except:
+            print('esperando la creacion del Job')
+    print('source queue',source_queue)
+    print('expresion', regex_expression)
     print('Campo fuente: ',field)      
     print('Nuevo campo: ',field_name)
     procesar(group_id,field,field_name,regex_expression,group)
@@ -324,3 +314,6 @@ def verificarIndex():
                 continuar = False
 
 verificarIndex()
+
+
+
