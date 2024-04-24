@@ -3,11 +3,16 @@ import os
 import time
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
+from prometheus_client import Counter, Histogram, generate_latest
 import pika
+import threading
+import random
+
+groups_processed_total = Counter('groups_processed_total_elasticsearchpublisher', 'Total number of processed groups')
+group_processing_time = Histogram('group_processing_time_seconds_elasticsearchpublisher', 'Processing time of groups in seconds')
+total_processing_time = Counter('total_processing_time_seconds_elasticsearchpublisher', 'Total processing time of all groups')
 
 valor_actual = None
-
-
 
 """
 portElastic=30169
@@ -115,7 +120,10 @@ def callback(ch, method, properties, body, es, connection, channel, destino):
     message = json.loads(body.decode())
     job_id = message['job_id']
     group_id = message['group_id']
-
+    
+    start_time = time.time()
+    time.sleep(random.uniform(0, 5))
+    
     print("\n se recibe el mensaje ", job_id, group_id)
     try:
         if(job_id == valor_actual or valor_actual == None):
@@ -152,8 +160,13 @@ def callback(ch, method, properties, body, es, connection, channel, destino):
                            
                             try:
                                 hola = es.delete_by_query(index="groups", body={"query": {"match": {"group_id.keyword": group_id}}})
-                              
                                 destino.close()
+                                
+                                end_time = time.time()
+                                group_processing_time.observe(end_time - start_time)  # Processing time for each group in seconds
+                                groups_processed_total.inc()  # Total number of processed groups counter
+                                total_processing_time.inc(end_time - start_time)
+
                                 indicador = True
                             except:
                                 indicador = False
@@ -267,4 +280,5 @@ def Conectar():
 
     obtenerServidor(es, None)
 
+start_http_server(8090)
 Conectar()
