@@ -2,17 +2,17 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: {{ .Values.regexprocessor.name }}-st
+  name: {{ .Values.regexprocessor.name }}-dp
 spec:
   replicas: 1
-  serviceName: {{ .Values.regexprocessor.name }}-st
+  serviceName: {{ .Values.regexprocessor.name }}-dp
   selector:
     matchLabels:
-      app: {{ .Values.regexprocessor.name }}-st
+      app: {{ .Values.regexprocessor.name }}-dp
   template:
     metadata:
       labels:
-        app: {{ .Values.regexprocessor.name }}-st
+        app: {{ .Values.regexprocessor.name }}-dp
     spec:
       containers:
         - name: {{ .Values.regexprocessor.name }}
