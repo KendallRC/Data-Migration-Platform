@@ -6,6 +6,14 @@ import os
 import pika
 import re
 from elasticsearch import Elasticsearch
+from prometheus_client import Counter, Histogram, generate_latest, start_http_server
+import threading
+import time
+import random
+
+groups_processed_total = Counter('groups_processed_total_SQLProcessor', 'Total number of processed groups (SQL PROCESSOR)')
+group_processing_time = Histogram('group_processing_time_seconds_SQLProcessor', 'Processing time of groups in seconds (SQL PROCESSOR)')
+total_processing_time = Counter('total_processing_time_seconds_SQLProcessor', 'Total processing time of all groups (SQL PROCESSOR)')
 
 
 #  -------------------------------------------------- CAMBIO PUERTOS ------------------------------------------------------------
@@ -378,7 +386,7 @@ def añadirDocElastic(group_id, field_name, documents, valores):
             realizado = True
         except:
             realizado = False
-
+    
    
 
 def obtenerCNXDataSource(job_id, source_data_source):
@@ -420,6 +428,9 @@ def obtenerCNXDataSource(job_id, source_data_source):
 
 
 def process(job_id, group_id, keyValue, resultValue):
+
+    start_time = time.time()
+
     expresion = get_expression(job_id)
 
     db_name = get_source_data_source(job_id)
@@ -460,6 +471,12 @@ def process(job_id, group_id, keyValue, resultValue):
 
     
     añadirDocElastic(group_id, resultValue[0], docs, valores)
+
+    print('The group has been processed!')
+    end_time = time.time()
+    group_processing_time.observe(end_time - start_time)  # Processing time for each group in seconds
+    groups_processed_total.inc()  # Total number of processed groups counter
+    total_processing_time.inc(end_time - start_time)
 
 
 # -------------------------------------------------------- ENVIAR MENSAJES A RABBIT ------------------------------------------
@@ -585,5 +602,7 @@ def main(job_id):
     except Exception as e:
         print("Connection could not be established: ", e)
 
-if __name__ == "__main__":
-    main(None)
+
+start_http_server(8092)
+
+main(None)
