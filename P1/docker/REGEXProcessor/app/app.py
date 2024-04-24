@@ -10,17 +10,36 @@ import time
 RABBIT_MQ_PASSWORD=os.getenv('RABBITMQ_DEFAULT_PASS') 
 RABBIT_MQ_USER=os.getenv('RABBITMQ_DEFAULT_USER')
 RABBIT_MQ=os.getenv('RABBIT_MQ')
+portRabbit = 5672
+
+"""
+credentials = pika.PlainCredentials("IC4302", "dev")
+portRabbit = 5672
+RABBIT_MQ = "localhost"
+RABBIT_MQ_USER = "IC4302"
+RABBIT_MQ_PASSWORD = "dev"
+"""
 
 # Configura la conexión con RabbitMQ
 credit = pika.PlainCredentials(username=RABBIT_MQ_USER, password=RABBIT_MQ_PASSWORD)
 connection = pika.BlockingConnection(pika.ConnectionParameters(
-    host=RABBIT_MQ, port=5672, credentials=credit))
+    host=RABBIT_MQ, port=portRabbit, credentials=credit))
 
 ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
 ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
 ELASTIC_HOST = os.getenv('ELASTIC-SV')
 direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
 # Configura la conexión con Elasticsearch
+
+"""
+ELASTIC_HOST = 'localhost'
+portElastic=30169
+direccion_cluster = 'http://' + ELASTIC_HOST + ':'+str(portElastic)
+
+
+ELASTIC_USER = "IC4302"
+ELASTIC_PASSWORD = "dev"
+"""
 
 credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
 try:
@@ -33,6 +52,7 @@ destination_queue_actual= ''
 field_actual= ''
 field_name_actual= ''
 regex_expression_actual= ''
+old_source = ''
 group_actual = ''
 tiempo = 0.2
 '''
@@ -86,7 +106,6 @@ def getDestinationQueue(job_id, destination_queue):
 Devuelve todos los docs pertenecientes al group_id
 '''
 def getDocs(group_id):
-  print(group_id)
   query = {
           "query": {
              "match": {
@@ -120,6 +139,8 @@ def procesar(group_id, field, field_name, regex_expression, group):
     while condicion:
         try:
             documents = getDocs(group_id)
+            
+    
             for doc in documents:
                 resultado = re.search(regex_expression,doc[field])
                 if resultado:
@@ -169,7 +190,9 @@ def callback(ch, method, properties, body):
         split = 0
         try:
             split = json.loads(body)
-
+        except Exception as e: 
+            print('error',e) 
+        if(split != 0):    
             if split.get('job_id') == job_id_actual:
                 print('Mensaje recibido: ',split)
                 procesar(split.get('group_id'),field,field_name,regex_expression,group)
@@ -186,8 +209,7 @@ def callback(ch, method, properties, body):
             else:
                 print('Mensaje recibido: ',split)
                 getValores2(split.get('job_id'),split.get('group_id'),destination_queue_actual)
-        except Exception as e: 
-            print('error',e) 
+        
 
 '''
 Funcion que consigue todos los valores para hacer el procesado
@@ -195,6 +217,7 @@ Funcion que consigue todos los valores para hacer el procesado
 
 def getValores(job_id):
     global job_id_actual,destination_queue_actual,field_actual,field_name_actual,regex_expression_actual,group_actual 
+    global old_source
     job_id_actual = job_id
     
     valor = 'regex_expression'
@@ -212,6 +235,7 @@ def getValores(job_id):
     destination_queue= getDestinationQueue(job_id,destination_queue)
     field_name= getValueTransformation(job_id,'field_name')
     print('source queue',source_queue)
+    print('destination queue',destination_queue)
     print('expresion', regex_expression)
     print('Campo fuente: ',field)      
     print('Nuevo campo: ',field_name)
@@ -221,19 +245,22 @@ def getValores(job_id):
     regex_expression_actual = regex_expression
     group_actual = group
     #rabbit consumer
-    
+    old_source = source_queue
     channel = connection.channel()
     channel.queue_declare(queue=source_queue)
     channel.basic_consume(
     queue=source_queue, on_message_callback=callback, auto_ack=True)
     print(' [*] Esperando mensajes. Presiona CTRL+C para salir.')
     channel.start_consuming()
-   
+
+
+
 def getValores2(job_id,group_id,old_queue):
-    global connection
+    global connection,old_source
     global job_id_actual,destination_queue_actual,field_actual,field_name_actual,regex_expression_actual,group_actual
     job_id_actual = job_id
     condicion = True
+    source_queue=''
     while condicion:
         try:
             source_queue= getValueTransformation(job_id,'source_queue')
@@ -248,7 +275,9 @@ def getValores2(job_id,group_id,old_queue):
             condicion = False
         except:
             print('esperando la creacion del Job')
+            
     print('source queue',source_queue)
+    print('destination queue',destination_queue)
     print('expresion', regex_expression)
     print('Campo fuente: ',field)      
     print('Nuevo campo: ',field_name)
@@ -265,26 +294,27 @@ def getValores2(job_id,group_id,old_queue):
     channel2.basic_publish(exchange='',
                                     routing_key=old_queue,
                                     body=msg)
-    print('Mensaje enviado: ', json_data)
+    print(old_queue,'Mensaje enviado: ', json_data)
+    
     channel3 = connection.channel()
     channel3.queue_declare(queue=destination_queue)
     channel3.basic_publish(exchange='',
                                     routing_key=destination_queue,
-                                    body=msg)
-    
-    print('Mensaje enviado: ', json_data)
-
-    #rabbit consumer
-        
-    connection.close()
-    connection = pika.BlockingConnection(pika.ConnectionParameters(
-    host=RABBIT_MQ, port=5672, credentials=credit))
-    channel = connection.channel()
-    channel.queue_declare(queue=source_queue)
-    channel.basic_consume(
-    queue=source_queue, on_message_callback=callback, auto_ack=True)
-    print(' [*] Esperando mensajes. Presiona CTRL+C para salir.')
-    channel.start_consuming()
+                                    body=msg)    
+    print(destination_queue,'Mensaje enviado: ', json_data)
+   
+    if old_source != source_queue:
+    #rabbit consumer 
+        old_source = source_queue
+        connection.close()
+        connection = pika.BlockingConnection(pika.ConnectionParameters(
+        host=RABBIT_MQ, port=portRabbit, credentials=credit))
+        channel = connection.channel()
+        channel.queue_declare(queue=source_queue)
+        channel.basic_consume(
+        queue=source_queue, on_message_callback=callback, auto_ack=True)
+        print(' [*] Esperando mensajes. Presiona CTRL+C para salir.')
+        channel.start_consuming()
 
 
 '''
@@ -313,6 +343,5 @@ def verificarIndex():
                 continuar = False
 
 verificarIndex()
-
 
 
