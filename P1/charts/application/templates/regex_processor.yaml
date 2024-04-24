@@ -16,7 +16,9 @@ spec:
     
       containers:
         - name: regex-processor
-          image: bamd/regex-processor:v19
+          image: bamd/regex-processor:v20
+          ports:
+            - containerPort: 8090
           resources:
             requests:
               cpu: "0.5"
