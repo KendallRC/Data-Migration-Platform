@@ -1,5 +1,8 @@
 regexprocessor:
-  enabled: false
+  enabled: true
+  name: regex-processor
+  image: bamd/regex-processor:v20
+  http_port: 8090
 
 orquestador:
   enabled: true
