@@ -36,7 +36,7 @@ scrape_configs:
 
 - job_name: 'REGEXProcessor'
   static_configs:
-  - targets: ['']
+  - targets: ["regex-processor-sv:8090"]
   metrics_path: /metrics
 
 - job_name: 'SQLProcessor'
