@@ -343,7 +343,7 @@ def sendMessagesRabbit(topic, job_id, group_id):
         print("Connection could not be established: ", e)
 
     
-start_http_server(8091)
+start_http_server(8090)
 
 revisarIndiceJobs()
 
