@@ -5,6 +5,14 @@ import pymysql
 import pika
 import json
 import os
+from prometheus_client import Counter, Histogram, generate_latest, start_http_server
+import threading
+import time
+import random
+
+groups_processed_total = Counter('groups_processed_total_Orquestador', 'Total number of processed groups (Orquestador)')
+group_processing_time = Histogram('group_processing_time_seconds_Orquestador', 'Processing time of groups in seconds (Orquestador)')
+total_processing_time = Counter('total_processing_time_seconds_Orquestador', 'Total processing time of all groups (Orquestador)')
 
 portRabbit = 5672
 RABBIT_MQ_PASSWORD=os.getenv('RABBITMQ_DEFAULT_PASS')
@@ -258,6 +266,8 @@ def setDocumentsElastic(cantGroups, group_size, job_id):
 
     for i in range(cantGroups):
 
+        start_time = time.time()
+
         exitoso = False
 
         while(not exitoso):
@@ -293,13 +303,12 @@ def setDocumentsElastic(cantGroups, group_size, job_id):
             except:
                 exitoso = False
 
-        
+        print('The group has been processed!')
+        end_time = time.time()
+        group_processing_time.observe(end_time - start_time)  # Processing time for each group in seconds
+        groups_processed_total.inc()  # Total number of processed groups counter
+        total_processing_time.inc(end_time - start_time)
 
-        
-
-        
-
-        
 
 # ------------------------------------------------------ ENVIAR MENSAJES A RABBIT  ---------------------------------------------------
 
@@ -334,7 +343,7 @@ def sendMessagesRabbit(topic, job_id, group_id):
         print("Connection could not be established: ", e)
 
     
-
+start_http_server(8091)
 
 revisarIndiceJobs()
 
