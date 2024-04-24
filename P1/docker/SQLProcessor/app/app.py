@@ -19,14 +19,13 @@ RABBIT_HOST = os.getenv('RABBIT_MQ')
 
 credentials = pika.PlainCredentials(RABBIT_MQ_USER, RABBIT_MQ_PASSWORD)
 
-
-
+"""
 credentials = pika.PlainCredentials("IC4302", "dev")
 portRabbit = 31308
 RABBIT_HOST = "localhost"
 RABBIT_MQ_USER = "IC4302"
 RABBIT_MQ_PASSWORD = "dev"
-
+"""
 
 
 params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
@@ -37,14 +36,14 @@ ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
 ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
 ELASTIC_HOST = os.getenv('ELASTIC-SV')
 
-#direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
 
-
+"""
 direccion_cluster = 'http://' + "localhost" + ':30760'
 
 ELASTIC_USER = "IC4302"
 ELASTIC_PASSWORD = "dev"
-
+"""
 
 mysql_database = "dev"
 
@@ -59,6 +58,8 @@ job_id_actual = ""
 source_queue = ""
 
 old_source_queue = ""
+
+old_destination_queue = ""
 
 
 # ------------------------------------------------- FUNCIONES ELASTIC -------------------------------------------------------------
@@ -216,12 +217,12 @@ def get_source_data_source(job_id):
 
         result = es.search(index="jobs", body=query)
 
-        doc_expression =   next((queue['source_data_source'] for stage in result['hits']['hits'][0]['_source']['stages']
+        data_source =   next((queue['source_data_source'] for stage in result['hits']['hits'][0]['_source']['stages']
                         if stage.get('name') == 'transform'
                         for queue in stage.get('transformation', [])
                         if queue.get('type') == 'sql_transform'), None)
 
-        return doc_expression
+        return data_source
 
     except Exception as e:
         print("An error occurred while obtaining the entry queue from Elasticsearch:", e)        
@@ -380,7 +381,7 @@ def añadirDocElastic(group_id, field_name, documents, valores):
 
    
 
-def obtenerCNXDataSource(job_id):
+def obtenerCNXDataSource(job_id, source_data_source):
     # Definir la consulta de búsqueda
     query = {
         "query": {
@@ -397,7 +398,6 @@ def obtenerCNXDataSource(job_id):
         # Recorrer los resultados e imprimir el valor de "source/data_source" y buscar el URL correspondiente
         for hit in hits:
             if(job_id == "" or hit['_source']['job_id'] == job_id):
-                source_data_source = hit['_source']['source']['data_source']
                 data_sources = hit['_source']['data_sources']
 
                 for source in data_sources:
@@ -412,6 +412,9 @@ def obtenerCNXDataSource(job_id):
                         return [mysql_host, mysql_port, mysql_user, mysql_password]
     except Exception as e:
         print("Error al realizar la búsqueda en Elasticsearch:", e)
+
+
+
 
 # ----------------------------------------------------- MAIN -------------------------------------------------------------------
 
@@ -438,15 +441,16 @@ def process(job_id, group_id, keyValue, resultValue):
     global mysql_user
     global mysql_password
 
-   
+    
+
+    mysql_host, mysql_port, mysql_user, mysql_password = obtenerCNXDataSource(job_id, db_name)
+    
+    """
     mysql_host = "localhost"
     mysql_port = 30001
     mysql_user = "IC4302"
     mysql_password = "dev"
-    
-
-    mysql_host, mysql_port, mysql_user, mysql_password = obtenerCNXDataSource(job_id)
-
+    """
 
     for doc in docs:
 
@@ -474,7 +478,7 @@ def sendMessageRabbit(topic, jobId, groupId, channel, cnx):
         #channel.basic_publish(exchange='', routing_key=topic, body=mensaje_json)
         channel.basic_publish(exchange='', routing_key=topic, body=mensaje_json)
         print("Mensaje JSON enviado a la cola.")
-
+        print("Mensaje JSON enviado a la cola.", topic)
   
     except Exception as e:
         print("Connection could not be established: ", e)
@@ -493,12 +497,23 @@ def callback(ch, method, properties, body):
 
         global old_source_queue
 
+        global old_destination_queue
+
+        destination_queue = get_destination_queue(job_id)
+
+        destination_queue = getDestinationQueueFinal(job_id, destination_queue)
+
+        not_message = False
+
         if(job_id != job_id_actual and job_id_actual != ""):
 
             source_queue = get_source_queue(job_id)
 
-
             if(source_queue != old_source_queue and old_source_queue != ""):
+
+                if(old_destination_queue != "" and old_destination_queue != destination_queue):
+                
+                    sendMessageRabbit(old_destination_queue, job_id, group_id, channel, cnx)
 
                 job_id_actual = job_id
 
@@ -508,7 +523,16 @@ def callback(ch, method, properties, body):
 
                 main(job_id)
 
+                not_message = True
+
                 return
+            
+            if(old_destination_queue != "" and old_destination_queue != destination_queue):
+                not_message = True
+                sendMessageRabbit(old_destination_queue, job_id, group_id, channel, cnx)
+
+        
+        old_destination_queue = destination_queue
         
         old_source_queue = source_queue               
         
@@ -524,11 +548,8 @@ def callback(ch, method, properties, body):
 
         msg = json.dumps(msg)
 
-        destination_queue = get_destination_queue(job_id)
-
-        destination_queue = getDestinationQueueFinal(job_id, destination_queue)
-
-        sendMessageRabbit(destination_queue, job_id, group_id, channel, cnx)
+        if(not not_message):
+            sendMessageRabbit(destination_queue, job_id, group_id, channel, cnx)
         
     
 def main(job_id):
