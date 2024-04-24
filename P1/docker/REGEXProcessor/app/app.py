@@ -8,9 +8,9 @@ import os
 import time
 from prometheus_client import Counter, Histogram, generate_latest, start_http_server
 
-groups_processed_total = Counter('groups_processed_total', 'Total number of processed groups')
-group_processing_time = Histogram('group_processing_time_seconds', 'Processing time of groups in seconds')
-total_processing_time = Counter('total_processing_time_seconds', 'Total processing time of all groups')
+groups_processed_total = Counter('groups_processed_total_RegexProcessor', 'Total number of processed groups (Regex Processor)')
+group_processing_time = Histogram('group_processing_time_seconds_RegexProcessor', 'Processing time of groups in seconds (Regex Processor)')
+total_processing_time = Counter('total_processing_time_seconds_RegexProcessor', 'Total processing time of all groups (Regex Processor)')
 
 
 RABBIT_MQ_PASSWORD=os.getenv('RABBITMQ_DEFAULT_PASS') 
@@ -352,7 +352,7 @@ def verificarIndex():
                 getValores(job_id)
                 continuar = False
 
-start_http_server(8093)
+start_http_server(8090)
 
 verificarIndex()
 
