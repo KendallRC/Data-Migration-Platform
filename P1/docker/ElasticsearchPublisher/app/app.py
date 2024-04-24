@@ -5,21 +5,40 @@ from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
 import pika
 
-def obtenerServidor(es):
+valor_actual = None
+
+
+
+"""
+portElastic=30169
+hostElastic="localhost"
+userElastic="IC4302"
+passwordElastic="dev"
+"""
+
+def obtenerServidor(es, job_id):
     try:
         if es.indices.exists(index="jobs"):
-            res = es.search(index="jobs", body={"query": {"match_all": {}}})
+            if(job_id == None):
+              
+                res = es.search(index="jobs", body={"query": {"match_all": {}}})
+               
+            else:
+              
+                res = es.search(index="jobs", body={"query": {"term": {"job_id": job_id}}})
 
             if not res['hits']['hits']: 
                 print("No se encontraron resultados en el índice 'jobs'")
                 time.sleep(5)
-                obtenerServidor(es)
+                obtenerServidor(es, job_id)
             
             for hit in res['hits']['hits']:
                 if 'control_data_source' in hit['_source']:
                     control_data_source = hit['_source']['control_data_source']
                     break
-        
+
+            job_id = res['hits']['hits'][0]['_source']["job_id"]
+           
             for hit in res['hits']['hits']:
                 job_document = hit['_source']
                 if 'data_sources' in job_document:
@@ -29,27 +48,34 @@ def obtenerServidor(es):
                             puerto = sources.get('port')
                             user = sources.get('usuario')
                             psw = sources.get('password')
+
+                            """
+                            url = "http://"+hostElastic
+                            puerto = str(portElastic)
+                            user = userElastic
+                            psw = passwordElastic
+                            """
                             break
                 if all((url, puerto, user, psw, control_data_source)): 
                     es.close()
-                    iniciarProceso(url, puerto, user, psw)
+                    iniciarProceso(url, puerto, user, psw, job_id)
                     break
                 else:
                     print("Alguno de los valores url, puerto, user o psw es None, no se puede iniciar el proceso")
                     time.sleep(5)
-                    obtenerServidor(es)
+                    obtenerServidor(es, job_id)
         else:
             print("El índice 'jobs' no existe")
             time.sleep(5)
-            obtenerServidor(es)
+            obtenerServidor(es, job_id)
     except ConnectionError as e:
         print("No se pudo establecer la conexión con Elasticsearch:", e)  
 
-def iniciarProceso(url, puerto, user, psw):
+def iniciarProceso(url, puerto, user, psw, job_id):
     es = conectarElastic(url, puerto, user, psw)
     try:
         if es.indices.exists(index="jobs"):
-            res = es.search(index="jobs", body={"query": {"match_all": {}}})
+            res = es.search(index="jobs", body={"query": {"term": {"job_id": job_id}}})
             for hit in res['hits']['hits']:
                 job_document = hit['_source']
                 if 'stages' in job_document:
@@ -70,50 +96,84 @@ def iniciarProceso(url, puerto, user, psw):
 def revisar_cola(topic, es):
     connection, channel = conectarCola() 
     channel.queue_declare(queue=topic)
+    
     print('Esperando mensajes')
+    
+    channel.basic_consume(
+        queue=topic,
+        on_message_callback=lambda ch, method, properties, body: callback(
+            ch, method, properties, body, es,
+            connection, channel, None
+        ),
+        auto_ack=True
+    )
+    channel.start_consuming()
 
-    while True:
-        method_frame, header_frame, body = channel.basic_get(queue=topic, auto_ack=True)
-        if method_frame:
-            callback(None, method_frame, None, body, es, None, connection, channel)
-            channel.basic_ack(method_frame.delivery_tag) 
-        else:
-            time.sleep(1)  
-
-def callback(ch, method, properties, body, es, valor_actual, connection, channel):
+  
+def callback(ch, method, properties, body, es, connection, channel, destino):
+    global valor_actual
     message = json.loads(body.decode())
     job_id = message['job_id']
     group_id = message['group_id']
+
+    print("\n se recibe el mensaje ", job_id, group_id)
     try:
         if(job_id == valor_actual or valor_actual == None):
             if es.indices.exists(index="groups"):
                 valor_actual = job_id
-                res = es.search(index="groups", body={"query": {"match_all": {}}})
-                for hit in res['hits']['hits']:
-                    if str(hit['_source']['job_id']) == str(job_id) and str(hit['_source']['group_id']) == str(group_id):
-                        info = hit['_source']['docs']
-                        destino = obtenerDestino(es)
-                        for doc in info:
-                            destino.index(index=obtenerIndice(es), body=doc)
-                        print("Información almacenada en el índice")
-                es.delete_by_query(index="groups", body={"query": {"bool": {"must": [{"match": {"job_id": job_id}}, {"match": {"group_id": group_id}}]}}})
-                destino.close()
-                print("Documentos eliminados del índice 'groups'")
+                indicador = False
+                cont = 0
+                while(not indicador):
+                    cont += 1
+    
+                    query = {
+                            "query": {
+                                "term": {"job_id": job_id}
+                            },
+                        }
+
+                    res = es.search(index='groups', body=query)
+                    for hit in res['hits']['hits']:
+                       
+                        if str(hit['_source']['job_id']) == str(job_id) and str(hit['_source']['group_id']) == str(group_id):
+                            indicador = True
+                            info = hit['_source']['docs']
+                            
+                            destino = obtenerDestino(es, job_id)
+                            time.sleep(3)
+                            for doc in info:
+                                destino.index(index=obtenerIndice(es, job_id), body=doc)
+                            
+                            print("Información almacenada en el índice")
+                            indicador = True
+                    if(indicador):
+                        indicador = False
+                        while(not indicador):
+                           
+                            try:
+                                hola = es.delete_by_query(index="groups", body={"query": {"match": {"group_id.keyword": group_id}}})
+                              
+                                destino.close()
+                                indicador = True
+                            except:
+                                indicador = False
+                    print("Documentos eliminados del índice 'groups'")
             else:
                 print("El índice 'groups' no existe")
                 time.sleep(5)
-                callback(ch, method, properties, body, es, valor_actual)
+                callback(ch, method, properties, body, es, destino)
         else:
+            valor_actual = job_id
             channel.close()
             connection.close()
-            obtenerServidor(es)
+            obtenerServidor(es, job_id)
     except ConnectionError as e:
         print("No se pudo establecer la conexión con Elasticsearch:", e)
-        callback(ch, method, properties, body, es, valor_actual)
+        callback(ch, method, properties, body, es, destino)
 
-def obtenerDestino(es):
+def obtenerDestino(es, job_id):
     try:
-        res = es.search(index="jobs", body={"query": {"match_all": {}}})
+        res = es.search(index="jobs", body={"query": {"term": {"job_id": job_id}}})
         for hit in res['hits']['hits']:
             job_document = hit['_source']
             if 'stages' in job_document:
@@ -127,15 +187,16 @@ def obtenerDestino(es):
             if 'data_sources' in job_document:
                 for sources in job_document['data_sources']:
                     if sources.get('name') == destination_data_source:
+                        #conexion = conectarElastic("http://"+hostElastic, str(portElastic), userElastic, passwordElastic)
                         conexion = conectarElastic(sources.get('url'), sources.get('port'), sources.get('usuario'), sources.get('password'))
                         return conexion
     except ConnectionError as e:
         print("No se pudo establecer la conexión con Elasticsearch:", e)
-        obtenerDestino()
+        obtenerDestino(es, job_id)
 
-def obtenerIndice(es):
+def obtenerIndice(es, job_id):
     try:
-        res = es.search(index="jobs", body={"query": {"match_all": {}}})
+        res = es.search(index="jobs", body={"query": {"term": {"job_id": job_id}}})
         for hit in res['hits']['hits']:
                 job_document = hit['_source']
                 if 'stages' in job_document:
@@ -146,11 +207,11 @@ def obtenerIndice(es):
                             break  
                 else:
                     print("No se accede a Stages")
-        print(index_name)
+        
         return index_name
     except ConnectionError as e:
         print("No se pudo establecer la conexión con Elasticsearch:", e)
-        obtenerIndice()
+        obtenerIndice(es, job_id)
    
 def conectarCola():
     RABBIT_MQ_PASSWORD=os.getenv('RABBITMQ_DEFAULT_PASS')
@@ -158,7 +219,16 @@ def conectarCola():
     RABBIT_HOST = os.getenv('RABBIT_MQ')
 
     portRabbit = 5672
+
     credentials = pika.PlainCredentials(RABBIT_MQ_USER, RABBIT_MQ_PASSWORD)
+
+    """
+    credentials = pika.PlainCredentials("IC4302", "dev")
+    RABBIT_HOST = "localhost"
+    RABBIT_MQ_USER = "IC4302"
+    RABBIT_MQ_PASSWORD = "dev"
+    """
+
     params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
     connection = pika.BlockingConnection(params)
     channel = connection.channel()
@@ -170,6 +240,7 @@ def conectarElastic(url, puerto, user, psw):
     credenciales = {'basic_auth': (user, psw)}
 
     while True:
+      
         es = Elasticsearch([direccion_cluster], **credenciales)
         if es.ping():
             print("Conexión exitosa a Elasticsearch")
@@ -182,10 +253,18 @@ def Conectar():
     ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
     ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
     ELASTIC_HOST = os.getenv('ELASTIC-SV')
+    portElastic = 9200
 
-    es = conectarElastic('http://' + ELASTIC_HOST, '9200', ELASTIC_USER, ELASTIC_PASSWORD)
+    """
+    direccion_cluster = 'http://' + hostElastic + ':'+str(portElastic)
+    
+    ELASTIC_HOST = 'localhost'
+    ELASTIC_USER = "IC4302"
+    ELASTIC_PASSWORD = "dev"
+    """
 
-    obtenerServidor(es)
+    es = conectarElastic('http://' + ELASTIC_HOST, str(portElastic), ELASTIC_USER, ELASTIC_PASSWORD)
+
+    obtenerServidor(es, None)
 
 Conectar()
-
