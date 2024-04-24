@@ -1,0 +1,15 @@
+{{- if .Values.sqlprocessor.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.sqlprocessor.name }}-sv
+spec:
+  selector:
+    app: {{ .Values.sqlprocessor.name }}-dp # nombre del deploy
+  ports:
+    - protocol: TCP
+      port: {{ .Values.sqlprocessor.http_port }} #port metricas
+      targetPort: {{ .Values.sqlprocessor.http_port }} #port metricas
+      name: http
+
+{{- end }}
