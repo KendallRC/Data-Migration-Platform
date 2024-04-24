@@ -3,7 +3,7 @@ import os
 import time
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
-from prometheus_client import Counter, Histogram, generate_latest
+from prometheus_client import Counter, Histogram, generate_latest, start_http_server
 import pika
 import threading
 import random
