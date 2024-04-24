@@ -24,7 +24,6 @@ RABBIT_MQ_USER = "IC4302"
 RABBIT_MQ_PASSWORD = "dev"
 """
 
-
 params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
 
 # Configuración de Elastic 
@@ -42,6 +41,7 @@ direccion_cluster = 'http://' + "localhost" + ':30760'
 ELASTIC_USER = "IC4302"
 ELASTIC_PASSWORD = "dev"
 """
+
 mysql_database = "dev"
 
 credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
@@ -51,9 +51,10 @@ source_queue = None
 
 old_source_queue = ""
 
+old_destination_queue = ""
+
 job_id_actual = ""
 
-old_topic = ""
 
 
 
@@ -174,57 +175,51 @@ def obtenerQueryGroupSource(job_id):
 
 def actualizar_docs(job_id, group_id, datos):
 
-    
+    exitoso = False
+
+    while(not exitoso):
     # Configura la conexión a Elasticsearch
-   
-    hits = []
 
-    while hits == []:
+        try:
 
-       
-        # Realiza una búsqueda para obtener el ID del documento basado en job_id y group_id
-        query = {
-            "query": {
-                "bool": {
-                    "must": [
-                        {"match": {"job_id": job_id}},
-                        {"match": {"group_id": group_id}}
-                    ]
+            # Realiza una búsqueda para obtener el ID del documento basado en job_id y group_id
+            query = {
+                "query": {
+                    "bool": {
+                        "must": [
+                            {"match": {"job_id": job_id}},
+                            {"match": {"group_id": group_id}}
+                        ]
+                    }
                 }
             }
-        }
 
 
-        search_results = es.search(index="groups", body=query)
-        hits = search_results['hits']['hits']
+            search_results = es.search(index="groups", body=query)
+            hits = search_results['hits']['hits']
 
-
-    # Verifica si se encontró un documento que coincida con los criterios de búsqueda
-    if hits:
-        # Busca el documento que tenga exactamente el job_id y group_id buscados
-        for hit in hits:
-            if hit['_source']['job_id'] == job_id and hit['_source']['group_id'] == group_id:
-                
-                doc_id = hit['_id']
-                break
-        else:
-            return "No se encontró ningún documento con el job_id y group_id especificados."
-
-        # Actualiza el documento en Elasticsearch para agregar el campo 'docs'
-        actualizacion = {
-            "doc": {
-                "docs": datos
+            # Busca el documento que tenga exactamente el job_id y group_id buscados
+            for hit in hits:
+                if hit['_source']['job_id'] == job_id and hit['_source']['group_id'] == group_id:
+                    
+                    doc_id = hit['_id']
+                    break
+               
+            # Actualiza el documento en Elasticsearch para agregar el campo 'docs'
+            actualizacion = {
+                "doc": {
+                    "docs": datos
+                }
             }
-        }
 
-        
-        # Ejecuta la actualización del documento
-        response = es.update(index="groups", id=doc_id, body=actualizacion)
+            
+            # Ejecuta la actualización del documento
+            es.update(index="groups", id=doc_id, body=actualizacion)
 
-        # Retorna la respuesta de Elasticsearch
-        return response
-    else:
-        return "No se encontró ningún documento que coincida con los criterios de búsqueda."
+            exitoso = True
+
+        except:
+            exitoso = False
 
 
 
@@ -345,7 +340,8 @@ def sendMessageRabbit(topic, jobId, groupId, channel, cnx):
         # Publica el mensaje en la cola
         #channel.basic_publish(exchange='', routing_key=topic, body=mensaje_json)
         channel.basic_publish(exchange='', routing_key=topic, body=mensaje_json)
-        print("Mensaje JSON enviado a la cola.")
+        print("Mensaje JSON enviado. ", mensaje_json)
+        print("A la cola: ", topic)
 
   
     except Exception as e:
@@ -363,7 +359,7 @@ def callback(ch, method, properties, body):
 
     mensaje_json = json.loads(body)
 
-    print(mensaje_json)
+    print("recibe un mensaje ", mensaje_json)
     
     # Acceder al valor "100" en "job-606-100"
     offset = mensaje_json["group_id"].split("-")[1]
@@ -388,13 +384,10 @@ def callback(ch, method, properties, body):
     mysql_user = "IC4302"
     mysql_password = "dev"
     """
-  
 
     query, grp_size = obtenerQueryGroupSource(job_id)
 
     destination_queue = obtenerDestinationQueue(job_id)
-
-    global old_topic 
 
     global old_source_queue
 
@@ -402,15 +395,19 @@ def callback(ch, method, properties, body):
 
     global job_id_actual
 
+    global old_destination_queue
+
     if(job_id != job_id_actual and job_id_actual != ""):
 
         source_queue = obtenerSourceQueue(job_id)
 
         if(source_queue != old_source_queue and old_source_queue != ""):
 
-            sendMessageRabbit(old_topic, job_id, group_id, canal, cnx)
+            if(old_destination_queue != "" and destination_queue != old_destination_queue):
+            
+                sendMessageRabbit(old_destination_queue, job_id, group_id, canal, cnx)
 
-            old_topic = destination_queue
+            old_destination_queue = destination_queue
 
             old_source_queue = source_queue
 
@@ -421,8 +418,10 @@ def callback(ch, method, properties, body):
             main(True)        
 
             return
-        
-        sendMessageRabbit(old_topic, job_id, group_id, canal, cnx)
+
+        if(old_destination_queue != "" and destination_queue != old_destination_queue):
+            
+            sendMessageRabbit(old_destination_queue, job_id, group_id, canal, cnx)
         
     old_source_queue = source_queue
 
@@ -434,7 +433,8 @@ def callback(ch, method, properties, body):
     actualizar_docs(job_id, group_id, results)
 
     
-    old_topic = destination_queue
+    old_destination_queue = destination_queue
+  
     sendMessageRabbit(destination_queue, job_id, group_id, canal, cnx)
    
 
