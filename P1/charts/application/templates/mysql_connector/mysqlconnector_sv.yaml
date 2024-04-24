@@ -1,0 +1,15 @@
+{{- if .Values.mysqlconnector.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.mysqlconnector.name }}-sv
+spec:
+  selector:
+    app: {{ .Values.mysqlconnector.name }}-dp # nombre del deploy
+  ports:
+    - protocol: TCP
+      port: {{ .Values.mysqlconnector.http_port }} #port metricas
+      targetPort: {{ .Values.mysqlconnector.http_port }} #port metricas
+      name: http
+
+{{- end }}
