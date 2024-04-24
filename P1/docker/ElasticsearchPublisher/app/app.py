@@ -8,9 +8,9 @@ import pika
 import threading
 import random
 
-groups_processed_total = Counter('groups_processed_total_elasticsearchpublisher', 'Total number of processed groups')
-group_processing_time = Histogram('group_processing_time_seconds_elasticsearchpublisher', 'Processing time of groups in seconds')
-total_processing_time = Counter('total_processing_time_seconds_elasticsearchpublisher', 'Total processing time of all groups')
+groups_processed_total = Counter('groups_processed_total_elasticsearchpublisher', 'Total number of processed groups  (elasticspublisher)')
+group_processing_time = Histogram('group_processing_time_seconds_elasticsearchpublisher', 'Processing time of groups in seconds (elasticspublisher)')
+total_processing_time = Counter('total_processing_time_seconds_elasticsearchpublisher', 'Total processing time of all groups (elasticspublisher)')
 
 valor_actual = None
 
