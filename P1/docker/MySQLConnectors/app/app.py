@@ -5,6 +5,15 @@ import pymysql
 import os
 import pika
 from elasticsearch import Elasticsearch
+from prometheus_client import Counter, Histogram, generate_latest, start_http_server
+import threading
+import time
+import random
+
+
+groups_processed_total = Counter('groups_processed_total_MysqlConnector', 'Total number of processed groups (MysqlConnector)')
+group_processing_time = Histogram('group_processing_time_seconds_MysqlConnector', 'Processing time of groups in seconds (MysqlConnector)')
+total_processing_time = Counter('total_processing_time_seconds_MysqlConnector', 'Total processing time of all groups (MysqlConnector)')
 
 
 # Configuración de rabbit
@@ -174,6 +183,7 @@ def obtenerQueryGroupSource(job_id):
 
 
 def actualizar_docs(job_id, group_id, datos):
+        
 
     exitoso = False
 
@@ -221,8 +231,7 @@ def actualizar_docs(job_id, group_id, datos):
         except:
             exitoso = False
 
-
-
+    
 # ------------------------------------------------------ OBTENER DESTINATION QUEOUE ---------------------------------------------------
 
 
@@ -355,6 +364,8 @@ def sendMessageRabbit(topic, jobId, groupId, channel, cnx):
 
 def callback(ch, method, properties, body):
 
+    start_time = time.time()
+
     global topic
 
     mensaje_json = json.loads(body)
@@ -436,7 +447,12 @@ def callback(ch, method, properties, body):
     old_destination_queue = destination_queue
   
     sendMessageRabbit(destination_queue, job_id, group_id, canal, cnx)
-   
+
+    print('The group has been processed!')
+    end_time = time.time()
+    group_processing_time.observe(end_time - start_time)  # Processing time for each group in seconds
+    groups_processed_total.inc()  # Total number of processed groups counter
+    total_processing_time.inc(end_time - start_time)
 
 
 
@@ -477,5 +493,6 @@ def main(nuevoJob):
         print("Connection could not be established: ", e)
 
 
+start_http_server(8090)
 
 main(False)
