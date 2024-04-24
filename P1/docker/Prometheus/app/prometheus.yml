@@ -6,40 +6,40 @@ scrape_configs:
 # --- Databases
 - job_name: 'MariaDB'
   static_configs:
-  - targets: ['localhost:9104']
+  - targets: ['mariadb-sv:9104']
   metrics_path: /metrics
 
 - job_name: 'RabbitMQ'
   static_configs:
-  - targets: ['localhost:9419']
+  - targets: ['rabbit-sv:9419']
   metrics_path: /metrics
 
 - job_name: 'ElasticSearch'
   static_configs:
-  - targets: ['localhost:9114']
+  - targets: ['elastic-sv:9114']
   metrics_path: /metrics
 
 - job_name: 'ElasticPublisher'
   static_configs:
-  - targets: ['']
+  - targets: ['elasticPublisher-sv:8090']
   metrics_path: /metrics
 
 - job_name: 'MySQLConnector'
   static_configs:
-  - targets: ['']
+  - targets: ['mysqlconnector-sv:8090']
   metrics_path: /metrics
 
 - job_name: 'Orchestator'
   static_configs:
-  - targets: ['']
+  - targets:  ['orquestador-sv:8090']
   metrics_path: /metrics
 
 - job_name: 'REGEXProcessor'
   static_configs:
-  - targets: ["regex-processor-sv:8090"]
+  - targets: ["regexprocessor-sv:8090"]
   metrics_path: /metrics
 
 - job_name: 'SQLProcessor'
   static_configs:
-  - targets: ['']
+  - targets: ['sqlprocessor-sv:8090']
   metrics_path: /metrics
