@@ -1,29 +1,19 @@
 import json
-import hashlib
 import pika
 import re
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
 import os
 import time
-
+from prometheus_client import Counter, Histogram, generate_latest, start_http_server
 RABBIT_MQ_PASSWORD=os.getenv('RABBITMQ_DEFAULT_PASS') 
 RABBIT_MQ_USER=os.getenv('RABBITMQ_DEFAULT_USER')
 RABBIT_MQ=os.getenv('RABBIT_MQ')
-portRabbit = 5672
-
-"""
-credentials = pika.PlainCredentials("IC4302", "dev")
-portRabbit = 5672
-RABBIT_MQ = "localhost"
-RABBIT_MQ_USER = "IC4302"
-RABBIT_MQ_PASSWORD = "dev"
-"""
-
+portRabbit= 5672
 # Configura la conexión con RabbitMQ
 credit = pika.PlainCredentials(username=RABBIT_MQ_USER, password=RABBIT_MQ_PASSWORD)
 connection = pika.BlockingConnection(pika.ConnectionParameters(
-    host=RABBIT_MQ, port=portRabbit, credentials=credit))
+    host=RABBIT_MQ, port=5672, credentials=credit))
 
 ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
 ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
@@ -31,21 +21,15 @@ ELASTIC_HOST = os.getenv('ELASTIC-SV')
 direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
 # Configura la conexión con Elasticsearch
 
-"""
-ELASTIC_HOST = 'localhost'
-portElastic=30169
-direccion_cluster = 'http://' + ELASTIC_HOST + ':'+str(portElastic)
-
-
-ELASTIC_USER = "IC4302"
-ELASTIC_PASSWORD = "dev"
-"""
-
 credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
 try:
     es = Elasticsearch([direccion_cluster], **credenciales)
 except:
     print('Error')
+
+groups_processed_total = Counter('groups_processed_total', 'Total number of processed groups')
+group_processing_time = Histogram('group_processing_time_seconds', 'Processing time of groups in seconds')
+total_processing_time = Counter('total_processing_time_seconds', 'Total processing time of all groups')
 
 job_id_actual= ''
 destination_queue_actual= ''
@@ -133,7 +117,8 @@ obtiene el group que se le indica y crea un nuevo campo en elasticsearch
 para finalizar sube los cambios a elasticsearch
 '''
 def procesar(group_id, field, field_name, regex_expression, group):
-    global tiempo
+    global tiempo,group_processing_time,groups_processed_total,total_processing_time
+    start_time = time.time()
     condicion = True
     documents = ''
     while condicion:
@@ -174,7 +159,10 @@ def procesar(group_id, field, field_name, regex_expression, group):
         except:
             print('Esperando a que se actualice el documento')
             time.sleep(tiempo)
-    
+    end_time = time.time()
+    group_processing_time.observe(end_time - start_time)  # Processing time for each group in seconds
+    groups_processed_total.inc()  # Total number of processed groups counter
+    total_processing_time.inc(end_time - start_time)
 
 
 '''
@@ -341,7 +329,7 @@ def verificarIndex():
                 job_id = resultado["hits"]["hits"][0]["_source"]["job_id"]
                 getValores(job_id)
                 continuar = False
-
+start_http_server(8090)
 verificarIndex()
 
 
