@@ -1,0 +1,16 @@
+{{- if .Values.elasticpublisher.enabled }}
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.elasticpublisher.name }}-sv
+spec:
+  selector:
+    app: {{ .Values.elasticpublisher.name }}-dp # nombre del deploy
+  ports:
+    - protocol: TCP
+      port: {{ .Values.elasticpublisher.http_port }} #port metricas
+      targetPort: {{ .Values.elasticpublisher.http_port }} #port metricas
+      name: http
+
+{{- end }}
