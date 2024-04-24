@@ -1,14 +1,36 @@
 regexprocessor:
-  enabled: true
-  name: regex-processor
-  image: bamd/regex-processor:v20
+  name: regexprocessor
   http_port: 8090
+  enabled: true
+  image: kendallrc/regex-processor
 
 orquestador:
+  name: orquestador
+  http_port: 8090
   enabled: true
+  image: kendallrc/orquestador
 
 mysqlconnector:
+  name: mysqlconnector
+  http_port: 8090
   enabled: true
+  image: kendallrc/mysql-connector
+
+sqlprocessor:
+  name: sqlprocessor
+  http_port: 8090
+  enabled: true
+  image: kendallrc/sql-processor
 
 elasticpublisher:
-  enabled: false
+  name: elasticpublisher
+  http_port: 8090
+  enabled: true
+  image: kendallrc/elastic-publisher
+  
+applications:
+  memory: 500Mi
+  limit_memory: 1Gi
+  cpu: 0.1
+  limit_cpu: 0.3
+  replics: 1
