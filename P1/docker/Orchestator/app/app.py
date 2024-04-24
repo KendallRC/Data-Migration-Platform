@@ -49,8 +49,6 @@ ELASTIC_USER = "IC4302"
 ELASTIC_PASSWORD = "dev"
 """
 
-
-
 mysql_database = "dev"
 
 
@@ -166,7 +164,9 @@ def proceso_nuevo_documento(documento, job_id):
 
 
     if(job_id_actual != "" and job_id_actual != job_id):
-       sendMessagesRabbit(old_topic, listaMensajes[0]["job_id"], listaMensajes[0]["group_id"])
+
+        if(old_topic != "" and old_topic != topic):
+            sendMessagesRabbit(old_topic, listaMensajes[0]["job_id"], listaMensajes[0]["group_id"])
 
     for mensage in listaMensajes:
       
@@ -254,39 +254,50 @@ def setDocumentsElastic(cantGroups, group_size, job_id):
     
     offset = 0
 
+    global listaMensajes
 
     for i in range(cantGroups):
 
+        exitoso = False
+
+        while(not exitoso):
+
+            try:
+
+                group_id = job_id + "-" + str(offset)
+
+                documento = { 
+                    "job_id": job_id,
+                    "group_id": group_id
+                }
+                
+                offset += group_size
+                
+                # Preparar el dato en el formato adecuado para la inserción masiva (bulk)
+                acciones = [
+                    {
+                        "_op_type": "index",  # Tipo de operación: index para insertar
+                        "_index": "groups",     # Nombre del índice
+                        "_source": documento  # Documento a insertar
+                    }
+                ]
+
+            
+
+                # Insertar el documento en el índice
+                bulk(es, acciones)
+                exitoso = True
+
+                listaMensajes.append({"job_id": job_id, "group_id": group_id})
+            
+            except:
+                exitoso = False
+
         
 
-        group_id = job_id + "-" + str(offset)
-
-        documento = { 
-            "job_id": job_id,
-            "group_id": group_id
-        }
-        
-        offset += group_size
-        
-        # Preparar el dato en el formato adecuado para la inserción masiva (bulk)
-        acciones = [
-            {
-                "_op_type": "index",  # Tipo de operación: index para insertar
-                "_index": "groups",     # Nombre del índice
-                "_source": documento  # Documento a insertar
-            }
-        ]
-
-       
-
-        # Insertar el documento en el índice
-        bulk(es, acciones)
-
-        global listaMensajes
-
         
 
-        listaMensajes.append({"job_id": job_id, "group_id": group_id})
+        
 
         
 
@@ -314,7 +325,8 @@ def sendMessagesRabbit(topic, job_id, group_id):
         # Publica el mensaje en la cola
       #  channel.basic_publish(exchange='', routing_key=topic, body=mensaje_json)
         channel.basic_publish(exchange='', routing_key=topic, body=mensaje_json)
-        print("Mensaje JSON enviado a la cola.", mensaje_json )
+        print("Mensaje JSON enviado.", mensaje_json )
+        print("Mensaje JSON enviado a la cola.", topic)
 
         # Cierra la conexión
         cnx.close()
