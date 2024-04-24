@@ -1,11 +1,10 @@
 {{- if .Values.regexprocessor.enabled }}
 apiVersion: apps/v1
-kind: StatefulSet
+kind: Deployment
 metadata:
   name: {{ .Values.regexprocessor.name }}-dp
 spec:
   replicas: 1
-  serviceName: {{ .Values.regexprocessor.name }}-dp
   selector:
     matchLabels:
       app: {{ .Values.regexprocessor.name }}-dp
@@ -14,18 +13,17 @@ spec:
       labels:
         app: {{ .Values.regexprocessor.name }}-dp
     spec:
+    
       containers:
         - name: {{ .Values.regexprocessor.name }}
           image: {{ .Values.regexprocessor.image }}
-          ports:
-            - containerPort: {{ .Values.regexprocessor.http_port }}
           resources:
             requests:
-              cpu: "0.5"
-              memory: "250Mi"
+              cpu: {{ .Values.applications.cpu }}
+              memory: {{ .Values.applications.memory }}
             limits:
-              cpu: "1"
-              memory: "500Mi"
+              cpu: {{ .Values.applications.limit_cpu }}
+              memory: {{ .Values.applications.limit_memory }}
           command: ["python", "-u", "app.py"]
           env:
             - name: 'RABBITMQ_DEFAULT_USER'
@@ -39,5 +37,5 @@ spec:
             - name: ELASTICSEARCH_USERNAME
               value: IC4302
             - name: ELASTICSEARCH_PASSWORD
-              value: dev          
+              value: dev
 {{- end }}
