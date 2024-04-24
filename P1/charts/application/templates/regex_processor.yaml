@@ -1,24 +1,24 @@
 {{- if .Values.regexprocessor.enabled }}
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
-  name: regex-processor
+  name: {{ .Values.regexprocessor.name }}-st
 spec:
   replicas: 1
+  serviceName: {{ .Values.regexprocessor.name }}-st
   selector:
     matchLabels:
-      app: regex-processor
+      app: {{ .Values.regexprocessor.name }}-st
   template:
     metadata:
       labels:
-        app: regex-processor
+        app: {{ .Values.regexprocessor.name }}-st
     spec:
-    
       containers:
-        - name: regex-processor
-          image: bamd/regex-processor:v20
+        - name: {{ .Values.regexprocessor.name }}
+          image: {{ .Values.regexprocessor.image }}
           ports:
-            - containerPort: 8090
+            - containerPort: {{ .Values.regexprocessor.http_port }}
           resources:
             requests:
               cpu: "0.5"
@@ -39,5 +39,6 @@ spec:
             - name: ELASTICSEARCH_USERNAME
               value: IC4302
             - name: ELASTICSEARCH_PASSWORD
-              value: dev
+              value: dev          
 {{- end }}
+
