@@ -158,7 +158,9 @@ def callback(ch, method, properties, body, es, connection, channel, destino):
     print("\n se recibe el mensaje ", job_id, group_id)
     try:
         if(job_id == valor_actual or valor_actual == None):
+          
             if es.indices.exists(index="groups"):
+        
                 valor_actual = job_id
                 indicador = False
                 cont = 0
@@ -170,14 +172,16 @@ def callback(ch, method, properties, body, es, connection, channel, destino):
                                 "term": {"job_id": job_id}
                             },
                         }
-
+                  
                     res = es.search(index='groups', body=query)
+                   
                     for hit in res['hits']['hits']:
-                       
+                     
                         if str(hit['_source']['job_id']) == str(job_id) and str(hit['_source']['group_id']) == str(group_id):
+                           
                             indicador = True
                             info = hit['_source']['docs']
-                            
+                          
                             destino = obtenerDestino(es, job_id)
                             time.sleep(3)
                             for doc in info:
@@ -217,7 +221,8 @@ def callback(ch, method, properties, body, es, connection, channel, destino):
                 channel.close()
                 connection.close()
                 obtenerServidor(es, job_id)
-                
+            
+            valor_actual = job_id
             old_source_queue = source_queue
     except ConnectionError as e:
         print("No se pudo establecer la conexión con Elasticsearch:", e)
@@ -225,20 +230,31 @@ def callback(ch, method, properties, body, es, connection, channel, destino):
 
 def obtenerDestino(es, job_id):
     try:
+      
         res = es.search(index="jobs", body={"query": {"term": {"job_id": job_id}}})
+       
         for hit in res['hits']['hits']:
+            
             job_document = hit['_source']
             if 'stages' in job_document:
+                
                 for stage in job_document['stages']:
+                   
                     if stage.get('name') == 'load':
+                       
                         if 'destination_data_source' in stage:
+                           
                             destination_data_source = stage['destination_data_source']
                         break  
         for hit in res['hits']['hits']:
+          
             job_document = hit['_source']
             if 'data_sources' in job_document:
+                
                 for sources in job_document['data_sources']:
+                  
                     if sources.get('name') == destination_data_source:
+                       
                         #conexion = conectarElastic("http://"+hostElastic, str(portElastic), userElastic, passwordElastic)
                         conexion = conectarElastic(sources.get('url'), sources.get('port'), sources.get('usuario'), sources.get('password'))
                         return conexion
@@ -291,14 +307,16 @@ def conectarCola():
 def conectarElastic(url, puerto, user, psw):
     direccion_cluster = url + ':' + puerto
     credenciales = {'basic_auth': (user, psw)}
-
+    
     while True:
-      
+       
         es = Elasticsearch([direccion_cluster], **credenciales)
         if es.ping():
+           
             print("Conexión exitosa a Elasticsearch")
             return es
         else:
+          
             print("No se pudo conectar a Elasticsearch")
             time.sleep(5)
 

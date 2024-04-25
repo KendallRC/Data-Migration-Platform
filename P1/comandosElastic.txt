@@ -5,11 +5,45 @@ POST /groups/_delete_by_query
   }
 }
 
+POST /persona/_delete_by_query
+{
+  "query": {
+    "match_all": {}
+  }
+}
+POST /persona2/_delete_by_query
+{
+  "query": {
+    "match_all": {}
+  }
+}
+
+GET /_cluster/settings?include_defaults=true
+
+
 POST /jobs/_delete_by_query
 {
   "query": {
     "match_all": {}
   }
+}
+
+GET persona/_search
+{
+  "query": {
+    "match_all": {}
+  },
+  "size": 300,  // Obtener hasta 50 resultados por página (o ajusta según tu necesidad)
+  "from": 0    // A partir del primer resultado
+}
+
+GET groups/_search
+{
+  "query": {
+    "match_all": {}
+  },
+  "size": 300,  // Obtener hasta 50 resultados por página (o ajusta según tu necesidad)
+  "from": 0    // A partir del primer resultado
 }
 
 GET /_cat/indices?v
@@ -22,22 +56,29 @@ DELETE jobs/_doc/l2eyyY4BZvHwB3i3Kw7M
 
 GET jobs/_search
 
+GET persona/_search
+
+DELETE /jobs
+
+PUT /jobs
+
+
 
 POST /groups/_doc
 { 
-    "job_id": "job606",
+    "job_id": "job607",
     "group_id": "job606-5"
     
 }
 POST /jobs/_doc
 {
-    "job_id": "job606",
+    "job_id": "job645",
     "status": "new",
     "msg": "",
     "data_sources": [
         {
             "type": "mysql",
-            "name": "dev",
+            "name": "people_db",
             "url": "mariadb-sv",
             "port": "3306",
             "usuario": "IC4302",
@@ -45,31 +86,31 @@ POST /jobs/_doc
         },
         {
             "type": "mysql",
-            "name": "car_db",
-            "url": "databases-mariadb-people",
+            "name": "database_car",
+            "url": "mariadb-sv",
             "port": "3306",
-            "usuario": "XXXXXX",
-            "password": "XXXXXX"
+            "usuario": "IC4302",
+            "password": "dev"
         },
         {
             "type": "elasticsearch",
             "name": "destination_es",
-            "url": "https://quickstart-es-http",
+            "url": "http://elastic-sv",
             "port": "9200",
-            "usuario": "XXXXXXXXXX",
-            "password": "XXXXXXXXX"
+            "usuario": "IC4302",
+            "password": "dev"
         }
     ],
     "control_data_source": "destination_es",
     "source": {
-        "data_source": "dev",
+        "data_source": "people_db",
         "expression": "SELECT * FROM persona ORDER BY cedula",
-        "grp_size": "4"
+        "grp_size": "5"
     },
     "stages" : [
         {
             "name": "extract",
-            "source_queue": "extract",
+            "source_queue": "extract43",
             "destination_queue": "%{transform->transformation->add_car}%"
         },
         {
@@ -83,7 +124,7 @@ POST /jobs/_doc
                     "source_data_source": "database_car",
                     "destination_data_source": "destination_es",
                     "doc_field": "id",
-                    "source_queue": "sql_queue",
+                    "source_queue": "sql_queue38",
                     "destination_queue": "%{transform->transformation->myregex}%",
                     "fields_mapping": {
                         "field_description": "description",
@@ -99,17 +140,16 @@ POST /jobs/_doc
                         "field": "description"
                     },
                     "field_name": "placa",
-                    "source_queue": "regex_queue",
+                    "source_queue": "regex_queue48",
                     "destination_queue": "%{load}%"
                 }
             ]
         },
         {
             "name": "load",
-            "source_queue": "ready",
+            "source_queue": "ready62",
             "destination_data_source": "destination_es",
             "index_name": "persona"
         }
     ]
 }
-

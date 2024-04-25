@@ -31,6 +31,6 @@ elasticpublisher:
 applications:
   memory: 500Mi
   limit_memory: 1Gi
-  cpu: 0.5
-  limit_cpu: 1
+  cpu: 1
+  limit_cpu: 2
   replics: 1
