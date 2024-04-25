@@ -37,30 +37,36 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.mariadb.name }}-sec
                   key: username
+
             - name: MARIADB_USER
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.mariadb.name }}-sec
                   key: username
+
             - name: MARIADB_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.mariadb.name }}-sec
                   key: password
+
             - name: MARIADB_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.mariadb.name }}-sec
                   key: password
+
             - name: MARIADB_DATABASE
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.mariadb.name }}-sec
                   key: database
+                  
           volumeMounts:
             - name: {{ .Values.mariadb.name }}-data
               mountPath: {{ .Values.mariadb.vol_path }}
-
+            - name: mysql-initdb
+              mountPath: /docker-entrypoint-initdb.d
         - name: {{ .Values.mariadb.name }}-exp
           image: {{ .Values.mariadb.exp_image }}
           args:
@@ -99,7 +105,11 @@ spec:
           env:
             - name: DATA_SOURCE_NAME
               value: {{ .Values.databases.username }}:{{ .Values.databases.password }}@(localhost:{{ .Values.mariadb.http_port }})/{{ .Values.databases.database }}
-        
+      volumes:
+        - name: mysql-initdb
+          configMap:
+            name: mysql-initdb-config
+  
   volumeClaimTemplates:
     - metadata:
         name: {{ .Values.mariadb.name }}-data
@@ -108,7 +118,9 @@ spec:
         resources:
           requests:
             storage: {{ .Values.databases.memory }}
+
 {{- end }}
+
 
 ---
 apiVersion: v1

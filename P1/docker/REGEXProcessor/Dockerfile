@@ -4,6 +4,6 @@ WORKDIR /app
 
 COPY app/ .
 
-EXPOSE 8090
-
 RUN pip install -r requirements.txt
+
+EXPOSE 8090

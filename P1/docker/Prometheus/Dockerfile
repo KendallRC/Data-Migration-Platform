@@ -1,5 +1,5 @@
-FROM bitnami/prometheus:2.51.2
+FROM bitnami/prometheus:latest
 
-COPY app/* /opt/bitnami/prometheus/conf/
+COPY prometheus.yml /opt/bitnami/prometheus/conf
 
 EXPOSE 9090

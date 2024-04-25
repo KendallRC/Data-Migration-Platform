@@ -9,7 +9,7 @@ databases:
   replics: 1
 
 mariadb:
-  enabled: false
+  enabled: true
   name: mariadb
   image: mariadb:11.3.2
   exp_image: prom/mysqld-exporter:v0.12.1
@@ -28,13 +28,13 @@ elastic:
   exp_port: 9114
 
 kibana:
-  enabled: false
+  enabled: true
   name: kibana
   image: bitnami/kibana:8.13.2-debian-12-r0
   http_port: 5601
 
 rabbit:
-  enabled: false
+  enabled: true
   name: rabbit
   image: rabbitmq:3.13.1-management-alpine
   exp_image: kbudde/rabbitmq-exporter

@@ -12,6 +12,7 @@ group_processing_time = Histogram('group_processing_time_seconds_ElasticPublishe
 total_processing_time = Counter('total_processing_time_seconds_ElasticPublisher', 'Total processing time of all groups (Elastic)')
 
 valor_actual = None
+old_source_queue = ""
 
 
 """
@@ -77,6 +78,28 @@ def obtenerServidor(es, job_id):
     except ConnectionError as e:
         print("No se pudo establecer la conexión con Elasticsearch:", e)  
 
+def obtenerSourceQueue(es, job_id):
+    try:
+        if es.indices.exists(index="jobs"):
+            res = es.search(index="jobs", body={"query": {"term": {"job_id": job_id}}})
+            for hit in res['hits']['hits']:
+                job_document = hit['_source']
+                if 'stages' in job_document:
+                    for stage in job_document['stages']:
+                        if stage.get('name') == 'load':
+                            if 'source_queue' in stage:
+                                source_queue = stage['source_queue']
+                                return source_queue
+                            break  
+        else:
+            print("El índice 'jobs' no existe")
+            time.sleep(5)
+            
+    except ConnectionError as e:
+        print("No se pudo establecer la conexión con Elasticsearch:", e)
+       
+
+
 def iniciarProceso(url, puerto, user, psw, job_id):
     es = conectarElastic(url, puerto, user, psw)
     try:
@@ -89,6 +112,7 @@ def iniciarProceso(url, puerto, user, psw, job_id):
                         if stage.get('name') == 'load':
                             if 'source_queue' in stage:
                                 source_queue = stage['source_queue']
+                                global old_source_queue
                                 revisar_cola(source_queue, es)
                             break  
         else:
@@ -118,9 +142,16 @@ def revisar_cola(topic, es):
   
 def callback(ch, method, properties, body, es, connection, channel, destino):
     global valor_actual
+    global old_source_queue
     message = json.loads(body.decode())
     job_id = message['job_id']
     group_id = message['group_id']
+
+    # job606 queue1
+
+    # job607 queue1
+
+    source_queue = obtenerSourceQueue(es, job_id)
 
     start_time = time.time()
 
@@ -171,16 +202,23 @@ def callback(ch, method, properties, body, es, connection, channel, destino):
                 group_processing_time.observe(end_time - start_time)  # Processing time for each group in seconds
                 groups_processed_total.inc()  # Total number of processed groups counter
                 total_processing_time.inc(end_time - start_time)
+
+                old_source_queue = source_queue
                     
             else:
                 print("El índice 'groups' no existe")
                 time.sleep(5)
                 callback(ch, method, properties, body, es, destino)
         else:
-            valor_actual = job_id
-            channel.close()
-            connection.close()
-            obtenerServidor(es, job_id)
+
+            if old_source_queue != source_queue and old_source_queue != "":
+                old_source_queue = source_queue
+                valor_actual = job_id
+                channel.close()
+                connection.close()
+                obtenerServidor(es, job_id)
+                
+            old_source_queue = source_queue
     except ConnectionError as e:
         print("No se pudo establecer la conexión con Elasticsearch:", e)
         callback(ch, method, properties, body, es, destino)

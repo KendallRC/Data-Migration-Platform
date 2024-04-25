@@ -69,7 +69,7 @@ old_source_queue = ""
 
 old_destination_queue = ""
 
-
+sendNewMessage = True
 # ------------------------------------------------- FUNCIONES ELASTIC -------------------------------------------------------------
 
 
@@ -522,6 +522,9 @@ def callback(ch, method, properties, body):
 
         not_message = False
 
+        global sendNewMessage
+
+
         if(job_id != job_id_actual and job_id_actual != ""):
 
             source_queue = get_source_queue(job_id)
@@ -529,8 +532,10 @@ def callback(ch, method, properties, body):
             if(source_queue != old_source_queue and old_source_queue != ""):
 
                 if(old_destination_queue != "" and old_destination_queue != destination_queue):
-                
+
                     sendMessageRabbit(old_destination_queue, job_id, group_id, channel, cnx)
+                    old_destination_queue = destination_queue
+                    sendNewMessage = False
 
                 job_id_actual = job_id
 
@@ -565,8 +570,10 @@ def callback(ch, method, properties, body):
 
         msg = json.dumps(msg)
 
-        if(not not_message):
+        if(not not_message and sendNewMessage):
             sendMessageRabbit(destination_queue, job_id, group_id, channel, cnx)
+
+        sendNewMessage = True
         
     
 def main(job_id):
