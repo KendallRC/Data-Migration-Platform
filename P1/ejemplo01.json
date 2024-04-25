@@ -22,10 +22,10 @@
         {
             "type": "elasticsearch",
             "name": "destination_es",
-            "url": "https://quickstart-es-http",
+            "url": "http://elastic-sv",
             "port": "9200",
-            "usuario": "XXXXXXXXXX",
-            "password": "XXXXXXXXX"
+            "usuario": "IC4302",
+            "password": "dev"
         }
     ],
     "control_data_source": "destination_es",
