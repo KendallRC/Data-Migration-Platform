@@ -17,6 +17,8 @@ spec:
       containers:
         - name: {{ .Values.regexprocessor.name }}
           image: {{ .Values.regexprocessor.image }}
+          ports:
+            - containerPort: {{ .Values.regexprocessor.http_port }}
           resources:
             requests:
               cpu: {{ .Values.applications.cpu }}
