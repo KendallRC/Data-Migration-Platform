@@ -526,5 +526,5 @@ start_http_server(8090)
 
 if __name__ == '__main__':
     conectarElastic()
-    main()
+    main(False)
    

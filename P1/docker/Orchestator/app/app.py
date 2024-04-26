@@ -354,6 +354,7 @@ def conectarElastic(direccion_cluster, credenciales):
 start_http_server(8090)
 
 if __name__ == "main":
+    global params
     params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
     conectarElastic(direccion_cluster, credenciales)
     revisarIndiceJobs()
