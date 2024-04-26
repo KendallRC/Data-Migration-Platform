@@ -26,16 +26,13 @@ RABBIT_MQ_USER = "IC4302"
 RABBIT_MQ_PASSWORD = "dev"
 """
 
-# Configura la conexión con RabbitMQ
-credit = pika.PlainCredentials(username=RABBIT_MQ_USER, password=RABBIT_MQ_PASSWORD)
-connection = pika.BlockingConnection(pika.ConnectionParameters(
-    host=RABBIT_MQ, port=portRabbit, credentials=credit))
+
 
 ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
 ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
 ELASTIC_HOST = os.getenv('ELASTIC-SV')
-direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
-# Configura la conexión con Elasticsearch
+direccion_cluster = ''
+
 
 """
 ELASTIC_HOST = 'localhost'
@@ -47,11 +44,11 @@ ELASTIC_USER = "IC4302"
 ELASTIC_PASSWORD = "dev"
 """
 
-credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
-try:
-    es = Elasticsearch([direccion_cluster], **credenciales)
-except:
-    print('Error')
+es = ''
+connection = ''
+credit = ''
+credenciales = ''
+
 
 job_id_actual= ''
 destination_queue_actual= ''
@@ -61,6 +58,19 @@ regex_expression_actual= ''
 old_source = ''
 group_actual = ''
 tiempo = 0.2
+def conexiones():
+    global es,connection, credit,credenciales, direccion_cluster
+    # Configura la conexión con Elasticsearch
+    direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+    credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
+    try:
+        es = Elasticsearch([direccion_cluster], **credenciales)
+    except:
+        print('Error')
+    # Configura la conexión con RabbitMQ
+    credit = pika.PlainCredentials(username=RABBIT_MQ_USER, password=RABBIT_MQ_PASSWORD)
+    connection = pika.BlockingConnection(pika.ConnectionParameters(
+    host=RABBIT_MQ, port=portRabbit, credentials=credit))
 '''
 Obtiene el valor indicado en value, este valor debe estar ubicado en un transformation de tipo regex_transform
 '''
@@ -137,7 +147,7 @@ def getRegexExpression(regex_expression):
 '''
 Actualiza los documentos
 '''
-def updateDoc(documents,regex_expression,field,group):
+def updateDoc(documents,regex_expression,field,group,field_name):
     for doc in documents:
                 resultado = re.search(regex_expression,doc[field])
                 if resultado:
@@ -145,6 +155,7 @@ def updateDoc(documents,regex_expression,field,group):
                     doc.update({field_name:resultado})
                 else:
                     return None
+    print('Documentos procesados:' ,documents)
     return documents
 
 '''
@@ -160,7 +171,7 @@ def procesar(group_id, field, field_name, regex_expression, group):
     while condicion:
         try:
             documents = getDocs(group_id)
-            documents = updateDoc(documents,regex_expression,field,group)
+            documents = updateDoc(documents,regex_expression,field,group,field_name)
             condicion = False
         except:
             print('Esperando la creacion del documento')
@@ -359,6 +370,9 @@ def verificarIndex():
 
 start_http_server(8090)
 
-verificarIndex()
+
+if __name__ == '__main__':
+    conexiones()
+    verificarIndex()
 
 

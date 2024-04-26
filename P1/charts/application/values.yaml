@@ -2,7 +2,7 @@ regexprocessor:
   name: regexprocessor
   http_port: 8090
   enabled: true
-  image: kendallrc/regex-processor
+  image: bamd/regex-processor:lastest
 
 orquestador:
   name: orquestador
