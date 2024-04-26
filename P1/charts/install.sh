@@ -1,3 +1,5 @@
+cd charts
+
 helm install databases databases
 
 helm install application application
