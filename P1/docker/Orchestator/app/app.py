@@ -359,6 +359,8 @@ def conectarElastic(direccion_cluster, credenciales):
 
     global es 
 
+    direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+
     es = Elasticsearch([direccion_cluster], **credenciales)
 
     
@@ -366,9 +368,8 @@ start_http_server(8090)
 
 if __name__ == '__main__':
     global params
-    direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
     params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
-    conectarElastic(direccion_cluster, credenciales)
+    conectarElastic(credenciales)
     revisarIndiceJobs()
 
 
