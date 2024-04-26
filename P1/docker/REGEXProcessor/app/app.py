@@ -133,6 +133,20 @@ def getRegexExpression(regex_expression):
   regex_expression = regex_expression.replace(" ", "")
   return regex_expression
 
+
+'''
+Actualiza los documentos
+'''
+def updateDoc(documents,regex_expression,field,group):
+    for doc in documents:
+                resultado = re.search(regex_expression,doc[field])
+                if resultado:
+                    resultado = resultado.group(int(group))
+                    doc.update({field_name:resultado})
+                else:
+                    return None
+    return documents
+
 '''
 Procesa el campo indicado segun la expression de regex que se le pasa
 obtiene el group que se le indica y crea un nuevo campo en elasticsearch
@@ -146,16 +160,7 @@ def procesar(group_id, field, field_name, regex_expression, group):
     while condicion:
         try:
             documents = getDocs(group_id)
-            
-    
-            for doc in documents:
-                resultado = re.search(regex_expression,doc[field])
-                if resultado:
-                    resultado = resultado.group(int(group))
-                    doc.update({field_name:resultado})
-                    
-                else:
-                    print('No se ha podido obtener el valor')
+            documents = updateDoc(documents,regex_expression,field,group)
             condicion = False
         except:
             print('Esperando la creacion del documento')
