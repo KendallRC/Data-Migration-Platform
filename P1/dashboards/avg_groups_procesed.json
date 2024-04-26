@@ -8,7 +8,7 @@
     "h": 8
   },
   "datasource": {
-    "uid": "ddjw5r5fgbym8c",
+    "uid": "ddjwqs1ijsk5cb",
     "type": "prometheus"
   },
   "id": 1,
@@ -16,7 +16,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "ddjw5r5fgbym8c"
+        "uid": "ddjwqs1ijsk5cb"
       },
       "refId": "A",
       "expr": "avg by(job) (group_processing_time_seconds_ElasticPublisher_sum{job=\"ElasticPublisher\"})",
@@ -31,7 +31,7 @@
     },
     {
       "datasource": {
-        "uid": "ddjw5r5fgbym8c",
+        "uid": "ddjwqs1ijsk5cb",
         "type": "prometheus"
       },
       "refId": "B",
@@ -48,7 +48,7 @@
     },
     {
       "datasource": {
-        "uid": "ddjw5r5fgbym8c",
+        "uid": "ddjwqs1ijsk5cb",
         "type": "prometheus"
       },
       "refId": "C",
@@ -65,7 +65,7 @@
     },
     {
       "datasource": {
-        "uid": "ddjw5r5fgbym8c",
+        "uid": "ddjwqs1ijsk5cb",
         "type": "prometheus"
       },
       "refId": "D",
@@ -82,7 +82,7 @@
     },
     {
       "datasource": {
-        "uid": "ddjw5r5fgbym8c",
+        "uid": "ddjwqs1ijsk5cb",
         "type": "prometheus"
       },
       "refId": "E",

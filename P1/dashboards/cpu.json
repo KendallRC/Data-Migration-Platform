@@ -8,7 +8,7 @@
     "h": 8
   },
   "datasource": {
-    "uid": "ddjw5r5fgbym8c",
+    "uid": "ddjwqs1ijsk5cb",
     "type": "prometheus"
   },
   "id": 1,
@@ -16,7 +16,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "ddjw5r5fgbym8c"
+        "uid": "ddjwqs1ijsk5cb"
       },
       "refId": "A",
       "expr": "process_cpu_seconds_total{job=\"ElasticSearch\"}",
@@ -35,7 +35,7 @@
       "range": true,
       "instant": false,
       "datasource": {
-        "uid": "ddjw5r5fgbym8c",
+        "uid": "ddjwqs1ijsk5cb",
         "type": "prometheus"
       },
       "hide": false,
@@ -52,7 +52,7 @@
       "range": true,
       "instant": false,
       "datasource": {
-        "uid": "ddjw5r5fgbym8c",
+        "uid": "ddjwqs1ijsk5cb",
         "type": "prometheus"
       },
       "hide": false,
