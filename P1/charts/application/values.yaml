@@ -8,25 +8,25 @@ orquestador:
   name: orquestador
   http_port: 8090
   enabled: true
-  image: kendallrc/orquestador
+  image: manuelcalero27/orquestador
 
 mysqlconnector:
   name: mysqlconnector
   http_port: 8090
   enabled: true
-  image: kendallrc/mysql-connector
+  image: manuelcalero27/mysql-connector
 
 sqlprocessor:
   name: sqlprocessor
   http_port: 8090
   enabled: true
-  image: kendallrc/sql-processor
+  image: manuelcalero27/sql-processor
 
 elasticpublisher:
   name: elasticpublisher
   http_port: 8090
   enabled: true
-  image: kendallrc/elastic-publisher
+  image: manuelcalero27/elastic-publisher
   
 applications:
   memory: 500Mi

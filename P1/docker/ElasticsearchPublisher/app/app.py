@@ -341,5 +341,4 @@ def Conectar():
 
 start_http_server(8090)
 
-if __name__ == "main":
-    Conectar()
+Conectar()

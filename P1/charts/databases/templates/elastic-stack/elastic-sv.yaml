@@ -18,4 +18,6 @@ spec:
       port: {{ .Values.elastic.exp_port }}
       targetPort: {{ .Values.elastic.exp_port }}
       name: exporter
+  type: NodePort
+
 {{- end }}

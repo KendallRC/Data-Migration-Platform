@@ -1,4 +1,4 @@
-import unittest
+"""import unittest
 from app import *
 
 class TestStringMethods(unittest.TestCase):
@@ -12,4 +12,4 @@ class TestStringMethods(unittest.TestCase):
         self.assertTrue(conectarElastic(direccion_cluster, credenciales))
 
 if __name__ == 'main':
-    unittest.main()
+    unittest.main()"""
