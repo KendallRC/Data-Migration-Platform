@@ -1,3 +1,0 @@
-pika
-elasticsearch
-prometheus-client
