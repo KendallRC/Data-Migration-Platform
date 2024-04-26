@@ -1,0 +1,165 @@
+{
+  "type": "barchart",
+  "title": "Panel Title",
+  "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+  },
+  "datasource": {
+    "uid": "ddjw5r5fgbym8c",
+    "type": "prometheus"
+  },
+  "id": 1,
+  "targets": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ddjw5r5fgbym8c"
+      },
+      "refId": "A",
+      "expr": "avg by(job) (group_processing_time_seconds_ElasticPublisher_sum{job=\"ElasticPublisher\"})",
+      "range": true,
+      "instant": false,
+      "editorMode": "builder",
+      "legendFormat": "__auto",
+      "useBackend": false,
+      "disableTextWrap": false,
+      "fullMetaSearch": false,
+      "includeNullMetadata": true
+    },
+    {
+      "datasource": {
+        "uid": "ddjw5r5fgbym8c",
+        "type": "prometheus"
+      },
+      "refId": "B",
+      "expr": "avg by(job) (group_processing_time_seconds_SQLProcessor_sum{job=\"SQLProcessor\"})",
+      "range": true,
+      "instant": false,
+      "hide": false,
+      "editorMode": "builder",
+      "legendFormat": "__auto",
+      "useBackend": false,
+      "disableTextWrap": false,
+      "fullMetaSearch": false,
+      "includeNullMetadata": true
+    },
+    {
+      "datasource": {
+        "uid": "ddjw5r5fgbym8c",
+        "type": "prometheus"
+      },
+      "refId": "C",
+      "expr": "avg by(job) (group_processing_time_seconds_RegexProcessor_sum{job=\"REGEXProcessor\"})",
+      "range": true,
+      "instant": false,
+      "hide": false,
+      "editorMode": "builder",
+      "legendFormat": "__auto",
+      "useBackend": false,
+      "disableTextWrap": false,
+      "fullMetaSearch": false,
+      "includeNullMetadata": true
+    },
+    {
+      "datasource": {
+        "uid": "ddjw5r5fgbym8c",
+        "type": "prometheus"
+      },
+      "refId": "D",
+      "expr": "avg by(job) (group_processing_time_seconds_Orquestador_sum{job=\"Orchestator\"})",
+      "range": true,
+      "instant": false,
+      "hide": false,
+      "editorMode": "builder",
+      "legendFormat": "__auto",
+      "useBackend": false,
+      "disableTextWrap": false,
+      "fullMetaSearch": false,
+      "includeNullMetadata": true
+    },
+    {
+      "datasource": {
+        "uid": "ddjw5r5fgbym8c",
+        "type": "prometheus"
+      },
+      "refId": "E",
+      "expr": "avg by(job) (group_processing_time_seconds_MysqlConnector_sum{job=\"MySQLConnector\"})",
+      "range": true,
+      "instant": false,
+      "hide": false,
+      "editorMode": "builder",
+      "legendFormat": "__auto",
+      "useBackend": false,
+      "disableTextWrap": false,
+      "fullMetaSearch": false,
+      "includeNullMetadata": true
+    }
+  ],
+  "fieldConfig": {
+    "defaults": {
+      "custom": {
+        "lineWidth": 1,
+        "fillOpacity": 80,
+        "gradientMode": "none",
+        "axisPlacement": "auto",
+        "axisLabel": "",
+        "axisColorMode": "text",
+        "axisBorderShow": false,
+        "scaleDistribution": {
+          "type": "linear"
+        },
+        "axisCenteredZero": false,
+        "hideFrom": {
+          "tooltip": false,
+          "viz": false,
+          "legend": false
+        },
+        "thresholdsStyle": {
+          "mode": "off"
+        }
+      },
+      "color": {
+        "mode": "palette-classic"
+      },
+      "mappings": [],
+      "thresholds": {
+        "mode": "absolute",
+        "steps": [
+          {
+            "value": null,
+            "color": "green"
+          },
+          {
+            "value": 80,
+            "color": "red"
+          }
+        ]
+      }
+    },
+    "overrides": []
+  },
+  "options": {
+    "orientation": "auto",
+    "xTickLabelRotation": 0,
+    "xTickLabelSpacing": 0,
+    "showValue": "auto",
+    "stacking": "none",
+    "groupWidth": 0.7,
+    "barWidth": 0.97,
+    "barRadius": 0,
+    "fullHighlight": false,
+    "tooltip": {
+      "mode": "single",
+      "sort": "none"
+    },
+    "legend": {
+      "showLegend": true,
+      "displayMode": "list",
+      "placement": "bottom",
+      "calcs": []
+    }
+  }
+}
