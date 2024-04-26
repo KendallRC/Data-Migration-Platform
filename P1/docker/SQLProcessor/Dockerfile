@@ -6,4 +6,7 @@ COPY app/ .
 
 RUN pip install -r requirements.txt
 
+RUN ls
+RUN python -u tests.py
+
 EXPOSE 8090

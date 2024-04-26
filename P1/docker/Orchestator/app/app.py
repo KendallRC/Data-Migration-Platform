@@ -32,7 +32,6 @@ RABBIT_MQ_PASSWORD = "dev"
 credentials = pika.PlainCredentials(RABBIT_MQ_USER, RABBIT_MQ_PASSWORD)
 
 
-params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
 
 
 
@@ -62,7 +61,7 @@ mysql_database = "dev"
 
 
 credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
-es = Elasticsearch([direccion_cluster], **credenciales)
+
 
 job_id_actual = ""
 
@@ -79,6 +78,8 @@ listaMensajes = []
 # ---------------------------------------------- REVISAR EL INDICE JOBS -----------------------------------------------------------
 
 def revisarIndiceJobs():
+    
+
     while True:
         # Consultar el índice 'jobs' buscando nuevos documentos
         res = es.search(index="jobs", body={"query": {"match_all": {}}})
@@ -342,9 +343,19 @@ def sendMessagesRabbit(topic, job_id, group_id):
     except Exception as e:
         print("Connection could not be established: ", e)
 
+
+def conectarElastic(direccion_cluster, credenciales):
+
+    global es 
+
+    es = Elasticsearch([direccion_cluster], **credenciales)
+
     
 start_http_server(8090)
 
-revisarIndiceJobs()
+if __name__ == "main":
+    params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
+    conectarElastic(direccion_cluster, credenciales)
+    revisarIndiceJobs()
 
 

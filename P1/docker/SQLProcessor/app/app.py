@@ -36,7 +36,7 @@ RABBIT_MQ_PASSWORD = "dev"
 """
 
 
-params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
+
 
 # Configuración de Elastic 
 
@@ -44,7 +44,7 @@ ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
 ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
 ELASTIC_HOST = os.getenv('ELASTIC-SV')
 
-direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+
 
 """
 direccion_cluster = 'http://' + "localhost" + ':30760'
@@ -56,7 +56,7 @@ ELASTIC_PASSWORD = "dev"
 mysql_database = "dev"
 
 credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
-es = Elasticsearch([direccion_cluster], **credenciales)
+
 
 
 job_id = ""
@@ -309,10 +309,7 @@ def getDataMariaDB(job_id, value):
 
 def getAllDataMariaDB(job_id, expresion):
 
-    patron = r'%{([^}]+)}%'
-
-    # Buscar todos los valores entre paréntesis en la cadena
-    valores = re.findall(patron, expresion)
+    valores = getValoresQueryMariaDB(expresion)
 
     valores_resueltos = []
 
@@ -323,6 +320,21 @@ def getAllDataMariaDB(job_id, expresion):
 
     return valores, valores_resueltos
 
+# ------------------------------------------------ OBTENER VALORES DEL QUERY DE MARIADB --------------------------------------
+
+def getValoresQueryMariaDB(expresion):
+
+   
+    patron = r'%{([^}]+)}%'
+
+    # Buscar todos los valores entre paréntesis en la cadena
+    valores = re.findall(patron, expresion)
+
+    if len(valores) == 0:
+        return None
+
+    return valores
+  
 
 
 # -------------------------------------- OBTIENE EL VALOR DE LA COLUMNA EN MARIADB ---------------------------------------------
@@ -590,6 +602,7 @@ def main(job_id):
         global channel 
         global cnx
         
+        params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
 
         cnx = pika.BlockingConnection(params)
         
@@ -610,6 +623,16 @@ def main(job_id):
         print("Connection could not be established: ", e)
 
 
+def conectarElastic():
+
+    global es 
+    
+    direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+    es = Elasticsearch([direccion_cluster], **credenciales)
+
 start_http_server(8090)
 
-main(None)
+if __name__ == '__main__':
+    conectarElastic()
+    main(None)
+    

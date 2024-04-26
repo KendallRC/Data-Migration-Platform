@@ -33,7 +33,6 @@ RABBIT_MQ_USER = "IC4302"
 RABBIT_MQ_PASSWORD = "dev"
 """
 
-params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
 
 # Configuración de Elastic 
 
@@ -41,7 +40,7 @@ ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
 ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
 ELASTIC_HOST = os.getenv('ELASTIC-SV')
 
-direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+
 
 """
 direccion_cluster = 'http://' + "localhost" + ':30760'
@@ -54,7 +53,6 @@ ELASTIC_PASSWORD = "dev"
 mysql_database = "dev"
 
 credenciales = {'basic_auth': (ELASTIC_USER, ELASTIC_PASSWORD)}
-es = Elasticsearch([direccion_cluster], **credenciales)
 
 source_queue = None
 
@@ -102,6 +100,7 @@ def obtenerSourceQueue(job_id):
                         return source_queue_value
 
     except Exception as e:
+      
         print("Error al realizar la búsqueda en Elasticsearch:", e)
 
 
@@ -231,7 +230,31 @@ def actualizar_docs(job_id, group_id, datos):
         except:
             exitoso = False
 
+
+
+# ------------------------------------------------------ DIVIDIR EXPRESIÓN -----------------------------------------------------------
+
+
+def dividirExpresion(expresion):
+
+    # Guardar las partes separadas en variables diferentes
+    try:
+        partes = expresion.split("->")
+        parte1 = partes[0].strip("%{")  # Eliminar los caracteres "%{" al principio
+        print("parte 1 ", parte1)
+        nombreTransformacion = parte1.split("->")[0]  # Extraer solo el nombre "transform"
+        print("nombre ", nombreTransformacion)
+        transformacion = partes[1].strip()
+        print(transformacion)
+        nombreDestino = partes[2].strip("}%")  # Eliminar el caracter "}" y "%"
+        print(nombreDestino)
+        
+        return parte1, nombreTransformacion, transformacion, nombreDestino
+    except:
+        return None
     
+
+
 # ------------------------------------------------------ OBTENER DESTINATION QUEOUE ---------------------------------------------------
 
 
@@ -256,13 +279,8 @@ def obtenerDestinationQueue(job_id):
             destination_queue_value = hits[0]['_source']['stages'][0]['destination_queue']
         
             # Dividir la cadena original en función del símbolo ">"
-            partes = destination_queue_value.split("->")
 
-            # Guardar las partes separadas en variables diferentes
-            parte1 = partes[0].strip("%{")  # Eliminar los caracteres "%{" al principio
-            nombreTransformacion = parte1.split("->")[0]  # Extraer solo el nombre "transform"
-            transformacion = partes[1].strip()
-            nombreDestino = partes[2].strip("}%")  # Eliminar el caracter "}" y "%"
+            parte1, nombreTransformacion, transformacion, nombreDestino = dividirExpresion(destination_queue_value)
 
             acceso = "stages." + parte1
         
@@ -473,6 +491,9 @@ def main(nuevoJob):
     global cnx
 
     try:
+
+        params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
+
         cnx = pika.BlockingConnection(params)
         print("Connection established successfully.")
 
@@ -493,6 +514,17 @@ def main(nuevoJob):
         print("Connection could not be established: ", e)
 
 
+def conectarElastic():
+    global es 
+
+    direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+    es = Elasticsearch([direccion_cluster], **credenciales)
+
+
 start_http_server(8090)
 
-main(False)
+
+if __name__ == '__main__':
+    conectarElastic()
+    main()
+   
