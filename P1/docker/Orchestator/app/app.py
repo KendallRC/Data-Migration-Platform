@@ -41,7 +41,7 @@ ELASTIC_USER = os.getenv('ELASTICSEARCH_USERNAME')
 ELASTIC_PASSWORD = os.getenv('ELASTICSEARCH_PASSWORD')
 ELASTIC_HOST = os.getenv('ELASTIC-SV')
 
-direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+
 
 """
 RABBIT_MQ_USER = "IC4302"
@@ -128,6 +128,25 @@ def actualizar_estado(documento_id):
 # ------------------------------------------------------ FUNCION PRINCIPAL  ---------------------------------------------------
 
 
+def getCantidadGroups(total_registros, group_size):
+
+    try:
+
+        resultado = total_registros / group_size
+
+        if resultado.is_integer():
+        
+            cantGroups = int(resultado)
+        else:
+        
+            cantGroups = int(resultado) + 1
+    
+        return cantGroups
+
+    except:
+
+        return None
+
 def proceso_nuevo_documento(documento, job_id):
     # Imprimir el documento completo para verificar su estructura
   
@@ -156,17 +175,9 @@ def proceso_nuevo_documento(documento, job_id):
 
     total_registros = int(execute_query(host, user, port, password, query))
 
+    cantGroups = getCantidadGroups(total_registros, group_size)
 
-    resultado = total_registros / group_size
-
-    if resultado.is_integer():
-       
-        cantGroups = int(resultado)
-    else:
-       
-        cantGroups = int(resultado) + 1
-        
- 
+    
     setDocumentsElastic(cantGroups, group_size, job_id)
 
     global listaMensajes
@@ -353,9 +364,11 @@ def conectarElastic(direccion_cluster, credenciales):
     
 start_http_server(8090)
 
-global params
-params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
-conectarElastic(direccion_cluster, credenciales)
-revisarIndiceJobs()
+if __name__ == '__main__':
+    global params
+    direccion_cluster = 'http://' + ELASTIC_HOST + ':9200'
+    params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
+    conectarElastic(direccion_cluster, credenciales)
+    revisarIndiceJobs()
 
 
