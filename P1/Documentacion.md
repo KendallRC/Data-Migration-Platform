@@ -312,6 +312,127 @@ Este es el proceso dentro de Prometheus, ahora podemos consultarlo desde Grafana
 <img src="https://lh7-us.googleusercontent.com/IXIpNr5-LMUiFSRxbSudQAktyP0plbk3xz-yxAaVvmyGMhZaUq73fsqJlBskhZ7etsrEseGUUp-W7kZEgiVlvibS_UojLhwQWoCAzZVBm9YVF4JHUBWfLeAH-mIesgVUSgpNWWImV2MBBiZCOGCVrNc" width="700" />
 
 # Resultados pruebas unitarias
+
+## Orchestator
+
+Se decidió hacer esta prueba con la función que genera la cantidad de grupos que procesará el sistema, como parámetros se le pasa la cantidad de archivos y el tamaño del grupo. Los casos en los que falla esta prueba es en caso de que se le pase como parámetros datos que sean de un tipo distinto a int, o que el tamaño de los grupos sea 0.
+
+Para la primera prueba el total de archivos será 24 y el tamaño del grupo 8
+
+![](https://lh7-us.googleusercontent.com/5yUwRRIsGjM24KVAmZ3fgZnGD11oqm1uP_aAei_Og1jskgRhygf1fsAFRY9seyx_f4plLXEai5c5c7YS_GLCJfeqDz3MEg-E7oAKKY6L05SJgDJBwDJ421zF0FAGgGlYf2VxaqNg-lcBM5UVGNqMNok)
+
+Para la segunda prueba el total de archivos será 304 y el tamaño del grupo 3
+
+![](https://lh7-us.googleusercontent.com/jWckut8DePLK7sfJvF1h454Z_xwGUnR1MU-X6wpQCTsgYSjKhmk_3lJ-9w55wJCsWLPdXq0oHu-NKlzSsMTMleG9qB8FWPr7L_40E3SKjxuKpdtI8bL5B8V17Jd15_dgPBrTyhvitqTRilFJUSeIVkA)
+
+Para la tercera prueba el total de archivos será 304 y el tamaño del grupo 0
+
+![](https://lh7-us.googleusercontent.com/nx4sro28m9cu9VJR46FV9ThL5mXG1dG9ushCeEha0EXf_V_CUo-K9hHihSgr5eZlxPLPJzin-rWSbw_5iJSGPFOOfH_mtU9fRelSHUX94Uz0nFl7iodMwKbTg5bl-LFgS_KFYoA9U2s6_nrkokfjaPk)
+
+Para la cuarta prueba el total de archivos será 304 y el tamaño del grupo "3"
+
+![](https://lh7-us.googleusercontent.com/5M4sMhqnArmKhPMthqyx9sw5qvN8v5c7CJ_C8nr8PcjB9riq5vU8L1IiU-MUI6sld4G4SUh6JwSH8p1v1AjWePvXGWa0eNQXrlp3nVVbieQt4E7VGNHsHDxsCJ-WbPFuTT-ZdmDPIr49Z8rK0pMU77Q)
+
+## MySQLConnector
+
+Se decidió hacer esta prueba con la función que obtiene el valor de la transformación en la que se debe buscar la destination_queue en la que publicará los mensajes para MySQLProcessor. Esta prueba recibe como parámetro una expresión que tiene la siguiente estructura "%{transform->transformation->nombre}%", el valor que retorna la función debe ser la expresión dividida en una lista donde se encuentre el valor nombre, en caso de cambiar -> por otro elemento, fallará el test.
+
+Para la primera prueba la expresión es "%{transform->transformation->add_car}%"
+
+![](https://lh7-us.googleusercontent.com/DuGVlOzsjCa5b8XtWzsnUjFVeqm74Xov2tnzM5-8gaDopgNpLsT3CwHuifnClqz8DhwGWIjpOMgOo6q9E13VPIZoNr7m_gz9YOBRBrHBYN4mC4Wr5T4d-3h6i0xZu4EaSoG8lZSXEqwGFp1WSu9Zz8g)
+
+Para la segunda prueba la expresión es "%{transform->transformation->regex}%"
+
+![](https://lh7-us.googleusercontent.com/3614S8RAy9TzXke9roX1UnOPnbp7ablgk1t4D8nIg25JZgEmxTHYIeYwqXU4hvJqdjGoxC9jeNax36vE0ZpeRul2MYPGL92386mR1Kr0WaDykbv9-T2Lfow8-TGbQDUAMP6bGGihVYsAAf955iPIWNU)
+
+Para la tercera prueba la expresión es "%{transform,transformation,regex}%"
+
+![](https://lh7-us.googleusercontent.com/MArZNAfF8n7B4R1pxnHRUV4R1BqFPlGC2_hTwn2HKokA7Zne9aG31nilGuBB6AxCqbqH2oUZfQbSL1g7DwHUQOY5A8OU3TsAmVHeIHrUQTb-RjR8sr4mWlojv7l5kEepfstXN-Hg30fW3NmK1mfUiMg)
+
+## MySQLProcessor
+
+Se decidió hacer esta prueba con la función que obtiene los valores que se usarán para hacer el query que pedirá los datos a MariaDB. Esta prueba recibe como parámetro una expresión que tiene la siguiente estructura "SELECT %{field_description}% FROM %{table}% WHERE %{field_owner}% = %{doc_field}%", retorna una lista con todos los valores que se encuentran entre %{}%, falla si la expresión no tiene ningún valor entre %{}%.
+
+Para la primera prueba la expresión es "SELECT %{field_description}% FROM %{table}% WHERE %{field_owner}% = %{doc_field}%"
+
+![](https://lh7-us.googleusercontent.com/uGeHC28QvSx0jDfT1AOLJDFW0Yh8M8rpQ43_3Y9f6r4EniiocSppv0gti5xlimwVFkvlNfjXxu8uShkdxvfAYJGoALMuSrIW_MU6GZ0qd5E_S3_zyoX5xncmzkVP0zJNMy9LCC95o8tCtLVWoF2GcT4)
+
+Para la segunda prueba la expresión es "SELECT %{description}% FROM %{car}% WHERE %{owner}% = %{doc}%"
+
+![](https://lh7-us.googleusercontent.com/ewnt2koXKJFOY_Ag9Zqn5qW1H3xeGrLlbfS7mKMY-_YFSkhYHgrnG7sRDn4MfNenRNyeYVtzdSC8ECn-Ue-4SeZFjrTbaRK7OS9tPL7-WNfDmd44F8_PvLWXZdoxCtJXnM7tRPri55oFPiaHbl4veuc)
+
+Para la tercera prueba la expresión es "SELECT description FROM car WHERE owner = doc"
+
+![](https://lh7-us.googleusercontent.com/VbmuW4IplWtaytvKQZfKVnTFjtJfaGgX5t5IN8sl4_BNyLbWIBb08cgQrbNY9QZsJT8WqDqqJoQmJ94aOTrsWby8A4ZN9Lnwxro5HsL3XQVzeeqLODNr25XWWQiUNZozqXPAIcS_x-RK6SxfYINHCF4)
+
+## RegexProcessor
+
+Se decidió hacer esta prueba con la función que procesa la expresión de regex y agrega los valores obtenidos a los documentos que recibe, retorna los documentos con sus nuevos valores, los cuales posteriormente serán actualizados en ElasticSearch por otra función, esta función recibe como parámetros un grupo de documentos que contiene varios json con información, la expresión de regex, el campo del json en el que se aplicará dicha expresión, el match de la expresión de regex, el nuevo campo a agregar. Dará error en caso de que alguno de los valores que no sean el último o primero sea erróneo.
+
+Para la primera prueba se tienen los siguientes valores:
+
+Documentos: [{
+
+"cedu1a":"206150538",
+
+"nombre":"Nereo Campos",
+
+"id":"658",
+
+"provincia":"Cartago",
+
+"canton":"Cartago",
+
+"description": "Toyota Corollacross BWC-166,Blanco Perlado"
+
+},
+
+{
+
+"cedu1a":"369570589",
+
+"nombre":"Juan Perez",
+
+"id":"589", "provincia":"Alajuela", "canton":"Alajuela",
+
+"description":"Honda CRV HUJ-987,Dorado"}]
+
+Expresión regex: '([a-zA-z]{3}-[0-9]{3})'
+
+Campo donde se aplica la expresión: "description"
+
+Match: '1'
+
+Nuevo campo:  "placa"
+
+![](https://lh7-us.googleusercontent.com/cSky2DOBa-VVeoT-oo-dIh7oiOGWyQNjcSCrrO4q3HOOWBy3koy-revYLmfUitqOtNto5I9LZA2eKPrw2IImAPMwzVbzABFL-gVWNpne1ke-Mw6_l9oORA1pGwA9aYqHt_ZmMBorhT6PJ1wdJ6RDi2w)
+
+En la segunda prueba se utilizan los mismos datos que la primera pero se cambia la expresión de regex por la siguiente '([0-9]{3})'
+
+![](https://lh7-us.googleusercontent.com/6CEJtESVJ4UtxZV3WWQHzII_4VZUym2rePTRzZldO6uD4tIPhWoKJcvINAbp52WYRFNTQdwgQEH7ws8MCFYQlYEBYMUfjle0ol0RqSW_LrBldh_nWTvMXHWunVxabeHwpTwHUybhn3tV2_26i_fNPUk)
+
+En la tercera prueba se utilizan los mismos datos que la primera pero se cambia el campo donde se aplica la expresión por "id"
+
+![](https://lh7-us.googleusercontent.com/CJuusrDvT-t_3huLY10t6xswXFs1FBorcg68HtKGR9T-5ZEIt_zEVHIk28Q8Fh_wOi0e5chaxTipIqfXH82gDzYREVJqdTFEZcSsZbLjlwsJ8At2g8cMqEQ3LMACWwlP1iA2_g64yT4w383TeJN48yE)
+
+En la cuarta prueba se utilizan los mismos datos que la primera pero se cambia el match por '2'
+
+![](https://lh7-us.googleusercontent.com/1oEc6aDxemdcT8jrHY0gNl400p1V9bxInudWNYrCNAAVFrgQ02EmBDLYTOJYlGtZG7pLEWDh2nQzFmIGaK2e_JxqK_oiwoXb1AuKEK2O5qd-C4Uw9tgbVK-1XqXeJVof2vXTd6uoPcTd5bylxil1NcM)
+
+En la quinta prueba se utilizan los mismos datos que la primera pero en los documentos se remueve el campo "description" de los json que contiene
+
+![](https://lh7-us.googleusercontent.com/h08ftQA2LywrjCX9BjmQkK6enfdcTI5C6QRjMEiIPRC9a_Z__6P4AV2m4mxSR8Y35VY4tAqU7KddQnst9Ey4mzg15WafaGYkdt-iCbAeIdFNuG0n1GJ7HWBhfjhWE6o9P80deriGkrA0pzSWvNGIwTY)
+
+En la sexta prueba se utilizan los mismos datos que la primera pero el nuevo campo es "importante"
+
+![](https://lh7-us.googleusercontent.com/lYAWq3p6eUs898NK0YsWtZNAJ9_Oa5DoW-OlPwXEVq1Yk_qnmCimYoUBsWXoo3lTz2rmAYlrfvf4x6NBP2399XU3ZZ_oPpi1XndTsbjQHOrwNHTDF1Aqpugw20fCeCD3U208u4fmdtPXle3df3EilZw)
+
+  
+
+## ElasticSearchPublisher
+
+En este caso no se pudieron hacer pruebas unitarias debido a que todas las funcionalidades de ElasticSearchPublisher dependen de una conexión con ElasticSearh, la cual no se logra dentro de la creación de una imagen.
+
 # Recomendaciones y conclusiones (10)
 ## Recomendaciones
 1.  Se recomienda utilizar un entorno de desarrollo como Visual Studio Code, ya que es práctico y permitirá ejecutar de manera sencilla cada una de las partes del programa.
