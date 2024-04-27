@@ -1,26 +1,21 @@
+GET /_cluster/settings?include_defaults=true
+
+#Obtener todos los índices dentro de Elasticsearch
+GET /_cat/indices?v
+
+#Lo siguiente eliminar todos los elementos de un índice en específico
 POST /groups/_delete_by_query
 {
   "query": {
     "match_all": {}
   }
 }
-
 POST /persona/_delete_by_query
 {
   "query": {
     "match_all": {}
   }
 }
-POST /persona2/_delete_by_query
-{
-  "query": {
-    "match_all": {}
-  }
-}
-
-GET /_cluster/settings?include_defaults=true
-
-
 POST /jobs/_delete_by_query
 {
   "query": {
@@ -28,6 +23,7 @@ POST /jobs/_delete_by_query
   }
 }
 
+#Lo siguiente obtienen cierta cantidad de elementos de un índice
 GET persona/_search
 {
   "query": {
@@ -36,7 +32,6 @@ GET persona/_search
   "size": 300,  // Obtener hasta 50 resultados por página (o ajusta según tu necesidad)
   "from": 0    // A partir del primer resultado
 }
-
 GET groups/_search
 {
   "query": {
@@ -45,34 +40,18 @@ GET groups/_search
   "size": 300,  // Obtener hasta 50 resultados por página (o ajusta según tu necesidad)
   "from": 0    // A partir del primer resultado
 }
-
-GET /_cat/indices?v
-
-GET groups/_search
-
-DELETE groups/_doc/m2e9yY4BZvHwB3i3zg6c
-
-DELETE jobs/_doc/l2eyyY4BZvHwB3i3Kw7M
-
 GET jobs/_search
-
-GET persona/_search
-
-DELETE /jobs
-
-PUT /jobs
-
-
-
-POST /groups/_doc
-{ 
-    "job_id": "job607",
-    "group_id": "job606-5"
-    
+{
+  "query": {
+    "match_all": {}
+  },
+  "size": 300,  // Obtener hasta 50 resultados por página (o ajusta según tu necesidad)
+  "from": 0    // A partir del primer resultado
 }
+
 POST /jobs/_doc
 {
-    "job_id": "job645",
+    "job_id": "job6",
     "status": "new",
     "msg": "",
     "data_sources": [
@@ -147,7 +126,7 @@ POST /jobs/_doc
         },
         {
             "name": "load",
-            "source_queue": "ready62",
+            "source_queue": "ready",
             "destination_data_source": "destination_es",
             "index_name": "persona"
         }
