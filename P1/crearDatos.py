@@ -10,7 +10,7 @@ mysql_host = 'localhost'
 mysql_user = 'IC4302'
 mysql_password = 'dev'
 mysql_database = 'dev'
-mysql_port = 46629
+mysql_port = 30001
 
 provincias = ["San José", "Alajuela", "Cartago", "Heredia", "Guanacaste", "Puntarenas", "Limón"]
 cantones = ["Escazú", "Alajuela", "Cartago", "Heredia", "Liberia", "Puntarenas", "Limón"]

@@ -355,7 +355,7 @@ def sendMessagesRabbit(topic, job_id, group_id):
         print("Connection could not be established: ", e)
 
 
-def conectarElastic(direccion_cluster, credenciales):
+def conectarElastic():
 
     global es 
 
@@ -369,7 +369,7 @@ start_http_server(8090)
 if __name__ == '__main__':
     global params
     params = pika.ConnectionParameters(host=RABBIT_HOST, port=portRabbit,credentials=credentials)
-    conectarElastic(credenciales)
+    conectarElastic()
     revisarIndiceJobs()
 
 
