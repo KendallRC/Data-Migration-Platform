@@ -3,6 +3,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ .Values.sqlprocessor.name }}-sv
+  namespace: {{ .Values.application.name }}
 spec:
   selector:
     app: {{ .Values.sqlprocessor.name }}-dp # nombre del deploy

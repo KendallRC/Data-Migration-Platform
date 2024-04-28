@@ -5,6 +5,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.prometheus.name }}-dp
+  namespace: {{ .Values.observability.name }}
   labels:
     app: {{ .Values.prometheus.name }}-dp
 spec:

@@ -1,0 +1,4 @@
+namespaces:
+- databases
+- observability
+- application

@@ -4,6 +4,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: {{ .Values.mariadb.name }}-sec
+  namespace: {{ .Values.databases.name }}
 type: Opaque
 data:
   username: {{ .Values.databases.username | b64enc | quote }}
@@ -14,6 +15,7 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: {{ .Values.mariadb.name }}-st
+  namespace: {{ .Values.databases.name }}
 spec:
   replicas: 1
   serviceName: {{ .Values.mariadb.name }}-st
@@ -113,6 +115,7 @@ spec:
   volumeClaimTemplates:
     - metadata:
         name: {{ .Values.mariadb.name }}-data
+        namespace: {{ .Values.databases.name }}
       spec:
         accessModes: ["ReadWriteOnce"]
         resources:
@@ -127,6 +130,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: mysql-initdb-config
+  namespace: {{ .Values.databases.name }}
 data:
   initdb.sql: |
     -- initdb.sql

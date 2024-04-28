@@ -3,6 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.mysqlconnector.name }}-dp
+  namespace: {{ .Values.application.name }}
 spec:
   replicas: 1
   selector:

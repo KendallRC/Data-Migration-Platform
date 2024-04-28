@@ -4,6 +4,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.kibana.name }}-dp
+  namespace: {{ .Values.databases.name }}
   labels:
     kibana: {{ .Values.kibana.name }}-dp
 spec:

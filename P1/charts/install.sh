@@ -1,7 +1,9 @@
-cd charts
+helm upgrade --install bootstrap bootstrap
 
-helm install databases databases
+helm upgrade --install databases databases
 
-helm install application application
+sleep 120
 
-helm install observability observability
+helm upgrade --install application application
+
+helm upgrade --install observability observability

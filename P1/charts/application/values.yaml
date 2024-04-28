@@ -1,3 +1,6 @@
+application:
+  name: application
+  
 regexprocessor:
   name: regexprocessor
   http_port: 8090
@@ -27,7 +30,7 @@ elasticpublisher:
   http_port: 8090
   enabled: true
   image: manuelcalero27/elastic-publisher
-  
+
 applications:
   memory: 500Mi
   limit_memory: 1Gi

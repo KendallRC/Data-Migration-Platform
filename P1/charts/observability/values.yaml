@@ -6,6 +6,7 @@ observability:
   cpu: 0.1
   limit_cpu: 0.4
   replics: 1
+  name: observability
 
 prometheus:
   enabled: true
