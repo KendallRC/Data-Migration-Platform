@@ -1,0 +1,149 @@
+{{- if .Values.mariadb.enabled }}
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Values.mariadb.name }}-sec
+  namespace: {{ .Values.databases.name }}
+type: Opaque
+data:
+  username: {{ .Values.databases.username | b64enc | quote }}
+  password: {{ .Values.databases.password | b64enc | quote }}
+  database: {{ .Values.databases.database | b64enc | quote }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.mariadb.name }}-st
+  namespace: {{ .Values.databases.name }}
+spec:
+  replicas: 1
+  serviceName: {{ .Values.mariadb.name }}-st
+  selector:
+    matchLabels:
+      app: {{ .Values.mariadb.name }}-st
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.mariadb.name }}-st
+    spec:
+      containers:
+        - name: {{ .Values.mariadb.name }}
+          image: {{ .Values.mariadb.image }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.mariadb.http_port }}
+          env:
+            - name: MARIADB_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.mariadb.name }}-sec
+                  key: username
+
+            - name: MARIADB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.mariadb.name }}-sec
+                  key: username
+
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.mariadb.name }}-sec
+                  key: password
+
+            - name: MARIADB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.mariadb.name }}-sec
+                  key: password
+
+            - name: MARIADB_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.mariadb.name }}-sec
+                  key: database
+                  
+          volumeMounts:
+            - name: {{ .Values.mariadb.name }}-data
+              mountPath: {{ .Values.mariadb.vol_path }}
+            - name: mysql-initdb
+              mountPath: /docker-entrypoint-initdb.d
+        - name: {{ .Values.mariadb.name }}-exp
+          image: {{ .Values.mariadb.exp_image }}
+          args:
+            - --collect.info_schema.tables
+            - --collect.info_schema.innodb_tablespaces
+            - --collect.info_schema.innodb_metrics
+            - --collect.global_status
+            - --collect.global_variables
+            - --collect.slave_status
+            - --collect.info_schema.processlist
+            - --collect.perf_schema.tablelocks
+            - --collect.perf_schema.eventsstatements
+            - --collect.perf_schema.eventsstatementssum
+            - --collect.perf_schema.eventswaits
+            - --collect.auto_increment.columns
+            - --collect.binlog_size
+            - --collect.perf_schema.tableiowaits
+            - --collect.perf_schema.indexiowaits
+            - --collect.info_schema.userstats
+            - --collect.info_schema.clientstats
+            - --collect.info_schema.tablestats
+            - --collect.info_schema.schemastats
+            - --collect.perf_schema.file_events
+            - --collect.perf_schema.file_instances
+            - --collect.perf_schema.replication_group_member_stats
+            - --collect.perf_schema.replication_applier_status_by_worker
+            - --collect.slave_hosts
+            - --collect.info_schema.innodb_cmp
+            - --collect.info_schema.innodb_cmpmem
+            - --collect.info_schema.query_response_time
+            - --collect.engine_tokudb_status
+            - --collect.engine_innodb_status
+          ports:
+            - name: exp
+              containerPort: {{ .Values.mariadb.exp_port }}
+          env:
+            - name: DATA_SOURCE_NAME
+              value: {{ .Values.databases.username }}:{{ .Values.databases.password }}@(localhost:{{ .Values.mariadb.http_port }})/{{ .Values.databases.database }}
+      volumes:
+        - name: mysql-initdb
+          configMap:
+            name: mysql-initdb-config
+  
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Values.mariadb.name }}-data
+        namespace: {{ .Values.databases.name }}
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.databases.memory }}
+
+{{- end }}
+
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-initdb-config
+  namespace: {{ .Values.databases.name }}
+data:
+  initdb.sql: |
+    -- initdb.sql
+    CREATE TABLE IF NOT EXISTS persona (
+        cedula INT PRIMARY KEY,
+        nombre VARCHAR(255),
+        id INT,
+        provincia VARCHAR(255),
+        Canton VARCHAR(255)
+    );
+
+    CREATE TABLE IF NOT EXISTS car (
+        id INT PRIMARY KEY,
+        owner int,
+        description VARCHAR(255)
+    );

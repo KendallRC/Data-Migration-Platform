@@ -1,0 +1,23 @@
+{{- if .Values.rabbit.enabled }}
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.rabbit.name }}-sv
+  namespace: {{ .Values.databases.name }}
+spec:
+  selector:
+    app: {{ .Values.rabbit.name }}-dp
+  ports:
+    - name: rabbit
+      port: {{ .Values.rabbit.http_port }}
+      targetPort: {{ .Values.rabbit.http_port }}
+
+    - name: http
+      port: {{ .Values.rabbit.mgr_port }}
+      targetPort: {{ .Values.rabbit.mgr_port }}
+           
+    - name: exporter
+      port: {{ .Values.rabbit.exp_port }}
+      targetPort: {{ .Values.rabbit.exp_port }}
+{{- end }}

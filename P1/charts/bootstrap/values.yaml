@@ -1,1 +1,4 @@
-enableECKOperator: true
+namespaces:
+- databases
+- observability
+- application

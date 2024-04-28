@@ -1,0 +1,4 @@
+pymysql
+pika
+elasticsearch
+prometheus_client
