@@ -1,0 +1,15 @@
+{{- if .Values.orquestador.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.orquestador.name }}-sv
+spec:
+  selector:
+    app: {{ .Values.orquestador.name }}-dp # nombre del deploy
+  ports:
+    - protocol: TCP
+      port: {{ .Values.orquestador.http_port }} #port metricas
+      targetPort: {{ .Values.orquestador.http_port }} #port metricas
+      name: http
+
+{{- end }}

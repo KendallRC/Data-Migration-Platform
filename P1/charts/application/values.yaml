@@ -1,0 +1,36 @@
+regexprocessor:
+  name: regexprocessor
+  http_port: 8090
+  enabled: true
+  image: bamd/regex-processor:lastest
+
+orquestador:
+  name: orquestador
+  http_port: 8090
+  enabled: true
+  image: manuelcalero27/orquestador
+
+mysqlconnector:
+  name: mysqlconnector
+  http_port: 8090
+  enabled: true
+  image: manuelcalero27/mysql-connector
+
+sqlprocessor:
+  name: sqlprocessor
+  http_port: 8090
+  enabled: true
+  image: manuelcalero27/sql-processor
+
+elasticpublisher:
+  name: elasticpublisher
+  http_port: 8090
+  enabled: true
+  image: manuelcalero27/elastic-publisher
+  
+applications:
+  memory: 500Mi
+  limit_memory: 1Gi
+  cpu: 1
+  limit_cpu: 2
+  replics: 1

@@ -1,0 +1,90 @@
+{{- if .Values.elastic.enabled }}
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Values.elastic.name }}-sec
+type: Opaque
+data:
+  username: {{ .Values.databases.username | b64enc | quote }}
+  password: {{ .Values.databases.password | b64enc | quote }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.elastic.name }}-st
+spec:
+  replicas: 1
+  serviceName: {{ .Values.elastic.name }}-st
+  selector:
+    matchLabels:
+      app: {{ .Values.elastic.name }}-st
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.elastic.name }}-st
+    spec:
+      containers:
+        - name: {{ .Values.elastic.name }}
+          image: {{ .Values.elastic.image }}
+          ports:
+            - containerPort: {{ .Values.elastic.http_port }}
+            - containerPort: {{ .Values.elastic.transport_port }}
+          env:
+            - name: ELASTICSEARCH_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.elastic.name }}-sec
+                  key: username
+
+            - name: ELASTICSEARCH_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.elastic.name }}-sec
+                  key: password
+
+          volumeMounts:
+            - name: {{ .Values.elastic.name }}-data
+              mountPath: {{ .Values.elastic.vol_path}}
+
+        - name: {{ .Values.elastic.name }}-exp
+          image: {{ .Values.elastic.exp_image }}
+          ports:
+            - containerPort: {{ .Values.elastic.exp_port }}
+
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Values.elastic.name }}-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.databases.memory }}
+            
+{{- end }}
+
+---
+
+{{- if .Values.elastic.enabled }}
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: create-indices
+spec:
+  template:
+    metadata:
+      name: create-indices
+    spec:
+      containers:
+        - name: elasticsearch-client
+          image: curlimages/curl:latest  
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              sleep 80
+              curl -XPUT -u {{ .Values.databases.username }}:{{ .Values.databases.password }} "http://elastic-sv:{{ .Values.elastic.http_port }}/jobs" -H 'Content-Type: application/json' -d '{}'
+              curl -XPUT -u {{ .Values.databases.username }}:{{ .Values.databases.password }} "http://elastic-sv:{{ .Values.elastic.http_port }}/groups" -H 'Content-Type: application/json' -d '{}'
+      restartPolicy: Never
+  backoffLimit: 3
+{{- end }}
