@@ -1,0 +1,9 @@
+global:
+  scrape_interval: "15s"
+
+scrape_configs:
+
+- job_name: 'MariaDB'
+  static_configs:
+  - targets: ['mariadb-sv:9104']
+  metrics_path: /metrics

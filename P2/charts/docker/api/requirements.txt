@@ -1,0 +1,11 @@
+flask
+
+prometheus-client
+
+pytest
+
+python-dotenv
+
+pymongo
+
+neo4j
