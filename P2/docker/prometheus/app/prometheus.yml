@@ -3,7 +3,7 @@ global:
 
 scrape_configs:
 
-- job_name: 'MariaDB'
+- job_name: ''
   static_configs:
-  - targets: ['mariadb-sv:9104']
+  - targets: ['']
   metrics_path: /metrics

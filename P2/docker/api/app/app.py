@@ -8,9 +8,10 @@ from repository.mongoDBRepository import MongoDBRepository
 
 from repository.neo4jRepository import Neo4jRepository
 
+
 mongoDBRepository = MongoDBRepository(get_mongo_connector())
 
-neo4jRepository = Neo4jRepository(get_neo4j_connector('neo4j', 'neo4j'))
+neo4jRepository = Neo4jRepository(get_neo4j_connector('neo4j', '#Xn7Xepw$Y5UB1kt2JkK'))
 
 app = Flask(__name__)
 
