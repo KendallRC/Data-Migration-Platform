@@ -9,10 +9,14 @@ from repository.mongoDBRepository import MongoDBRepository
 from repository.neo4jRepository import Neo4jRepository
 
 
+import os
+
 mongoDBRepository = MongoDBRepository(get_mongo_connector())
 
-neo4jRepository = Neo4jRepository(get_neo4j_connector('neo4j', '#Xn7Xepw$Y5UB1kt2JkK'))
-
+NEO4J_USERNAME = os.getenv("NEO4J_USERNAME")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")
+NEO4J_URL = os.getenv("NEO4J_URL")
+neo4jRepository = Neo4jRepository(get_neo4j_connector(NEO4J_USERNAME,NEO4J_PASSWORD,NEO4J_URL))
 app = Flask(__name__)
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

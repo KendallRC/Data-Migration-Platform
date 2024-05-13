@@ -6,12 +6,11 @@ from neo4j import GraphDatabase
 
 load_dotenv()
 
-def get_neo4j_connector(username, password):
+def get_neo4j_connector(username, password,url):
   
-  NEO4J_URL = os.getenv("NEO4J_URL")
 
   try:
-      cnx = GraphDatabase.driver(NEO4J_URL, auth=(username, password))
+      cnx = GraphDatabase.driver(url, auth=(username, password))
       
       print("You successfully connected to Neo4j!")
       

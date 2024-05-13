@@ -1,29 +1,108 @@
 from DBRepository import DBRepository
 
 class Neo4jRepository(DBRepository):
-    def __init__(self, cnx):
-        super().__init__(cnx)
-  
-    def filter_by_title(self):
-        pass
-    
-    def filter_by_cast(self):
-        pass
-        
-    def filter_by_plot(self):
-        pass
-    
-    def filter_by_director(self):
-        pass
-    
-    def get_movies_by_actor_actor(self):
-        pass
-    
-    def get_movies_by_actor_director(self):
-        pass
-    
-    def get_movies_by_director(self):
-        pass
+    def __init__(self, driver):
+        self.driver = driver
 
-    def get_movies_by_director_actor(self):
-        pass
+    '''
+    Recopila los datos de las peliculas encontradas para que este en el formato de un json
+    Devuelve una lista de json
+    '''
+    def recopilarDatosPeliculas(self, resultados):
+        devolver = []
+        for resultado in resultados.records:
+            devolver.append ({'title' :resultado['m.title'], 'tagline':resultado['m.tagline'],
+                    'released':resultado['m.released'],'votes':resultado['m.votes']})
+        return devolver
+
+    '''
+    Recopila los datos de las personas encontradas para que este en el formato de un json
+    Devuelve una lista de json
+    '''
+    def recopilarDatosPersonas(self, resultados):
+        devolver = []
+        for resultado in resultados.records:
+            devolver.append ({'born' :resultado['p.born'], 'name':resultado['p.name']})
+        return devolver
+
+    '''
+    obtiene los datos de todas las peliculas existentes
+    '''
+    def getPeliculas(self):
+        resultados = self.driver.execute_query("MATCH (m:Movie) RETURN m.title, m.tagline, m.released, m.votes")
+        datos = self.recopilarDatosPeliculas(resultados)
+        return datos
+
+    '''
+    Obtiene los datos de una pelicula especifica
+    '''
+    def getPelicula(self, titulo):
+        devolver = None
+        resultados = self.driver.execute_query("MATCH (m:Movie {title: $title}) RETURN m.title, m.tagline, m.released, m.votes",title=titulo)
+        for resultado in resultados.records:
+            devolver = {'title' :resultado['m.title'], 'tagline':resultado['m.tagline'],
+                    'released':resultado['m.released'],'votes':resultado['m.votes']}
+        return devolver
+
+    '''
+    Consigue los datos de los directores que trabajaron en la pelicula con el nombre exacto al indicado
+    ''' 
+    def getDirectoresDePelicula(self, titulo):
+        resultados = self.driver.execute_query("MATCH (p:Person)-[d:DIRECTED]-(m:Movie {title: $title}) RETURN p.born,p.name",title=titulo)
+        datos = self.recopilarDatosPersonas(resultados)
+        return datos
+
+    '''
+    Consigue los datos de los actores que trabajaron en la pelicula con el nombre exacto al indicado
+    ''' 
+    def getActoresDePelicula(self, titulo):
+        resultados = self.driver.execute_query("MATCH (p:Person)-[r:ACTED_IN]-(m:Movie {title: $title}) RETURN p.born,p.name",title=titulo)
+        datos = self.recopilarDatosPersonas(resultados)
+        return datos
+
+    '''
+    Busca Las peliculas en el que la persona indicada es actor
+    ''' 
+    def getPeliculasActuadas(self, nombre):
+        resultados = self.driver.execute_query("MATCH (p:Person {name: $name})-[r:ACTED_IN]-(m:Movie) RETURN m.title, m.tagline, m.released, m.votes",name=nombre)
+        datos = self.recopilarDatosPeliculas(resultados)
+        return datos
+        
+    '''
+    Busca Las peliculas en el que la persona indicada es director
+    '''    
+    def getPeliculasDirigidas(self, nombre):
+        resultados = self.driver.execute_query("MATCH (p:Person {name: $name})-[d:DIRECTED]-(m:Movie) RETURN m.title, m.tagline, m.released, m.votes",name=nombre)
+        datos = self.recopilarDatosPeliculas(resultados)
+        return datos
+
+    '''
+    En construccion
+    '''
+    def buscarPeliculasxCast(self, cast):
+        resultados = self.driver.execute_query(
+            "MATCH (m:Movie)<-[:ACTED_IN]-(actor1:Person) WHERE actor1.name = 'Jim Broadbent'"
+            "MATCH (m)<-[:ACTED_IN]-(actor2:Person) WHERE actor2.name = 'Tom Hanks'"
+            "RETURN m.title, m.tagline, m.released, m.votes")
+        datos = self.recopilarDatosPeliculas(resultados)
+        return datos
+
+    '''
+    Busca coincidencias con el titulo que se le indica y devuelve las peliculas con toda su informacion
+    '''
+    def buscarPeliculas(self, titulo):
+        resultados = self.driver.execute_query("MATCH (m:Movie) WHERE m.title =~ '(?i).*{}.*' RETURN m.title, m.tagline, m.released, m.votes".format(titulo))
+        datos = self.recopilarDatosPeliculas(resultados)
+        return datos
+
+    '''
+    Busca coincidencias con el tagline que se le indica y devuelve las peliculas con toda su informacion
+    '''
+    def buscarPeliculasxTagline(self, tagline):
+        resultados = self.driver.execute_query("MATCH (m:Movie) WHERE m.tagline =~ '(?i).*{}.*' RETURN m.title, m.tagline, m.released, m.votes".format(tagline))
+        datos = self.recopilarDatosPeliculas(resultados)
+        return datos
+
+
+
+
