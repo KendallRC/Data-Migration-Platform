@@ -94,6 +94,16 @@ class Neo4jRepository(DBRepository):
         datos = self.recopilarDatosPeliculas(resultados)
         return datos
 
-
-
+    '''
+    Busca coincidencias basandose en el titulo, tagline, autor y director,  devuelve las peliculas con toda su informacion
+    '''
+    def buscarPeliculasTodosLosFiltros(self, titulo,tagline, actor, director):
+        resultados = self.driver.execute_query("MATCH (m:Movie) WHERE m.title =~ '(?i).*{}.*'"
+                                                "MATCH (m) WHERE m.tagline =~ '(?i).*{}.*'"
+                                                "MATCH (p:Person)-[d:DIRECTED]-(m) where p.name = $name1 "  
+                                                "MATCH (p2:Person)-[r:ACTED_IN]-(m) where p2.name = $name2 "
+                                                "RETURN m.title, m.tagline, m.released, m.votes".format(titulo,tagline), name1 = director,name2 = actor
+                                                )
+        datos = self.recopilarDatosPeliculas(resultados)
+        return datos
 
