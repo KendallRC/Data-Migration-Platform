@@ -67,7 +67,7 @@ class Neo4jRepository(DBRepository):
         resultados = self.driver.execute_query("MATCH (p:Person {name: $name})-[r:ACTED_IN]-(m:Movie) RETURN m.title, m.tagline, m.released, m.votes",name=nombre)
         datos = self.recopilarDatosPeliculas(resultados)
         return datos
-        
+          
     '''
     Busca Las peliculas en el que la persona indicada es director
     '''    
@@ -76,16 +76,7 @@ class Neo4jRepository(DBRepository):
         datos = self.recopilarDatosPeliculas(resultados)
         return datos
 
-    '''
-    En construccion
-    '''
-    def buscarPeliculasxCast(self, cast):
-        resultados = self.driver.execute_query(
-            "MATCH (m:Movie)<-[:ACTED_IN]-(actor1:Person) WHERE actor1.name = 'Jim Broadbent'"
-            "MATCH (m)<-[:ACTED_IN]-(actor2:Person) WHERE actor2.name = 'Tom Hanks'"
-            "RETURN m.title, m.tagline, m.released, m.votes")
-        datos = self.recopilarDatosPeliculas(resultados)
-        return datos
+
 
     '''
     Busca coincidencias con el titulo que se le indica y devuelve las peliculas con toda su informacion
