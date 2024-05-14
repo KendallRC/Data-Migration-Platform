@@ -1,29 +1,130 @@
 from DBRepository import DBRepository
+from pymongo.mongo_client import MongoClient
+from pymongo.server_api import ServerApi
+from bson.json_util import dumps
+from datetime import datetime
+
+# ----------------------------------------------------------- CLASE MONGO DB -------------------------------------------------------------------
+
 
 class MongoDBRepository(DBRepository):
-    def __init__(self, cnx):
-        super().__init__(cnx)
-  
-    def filter_by_title(self):
-        pass
 
-    def filter_by_cast(self):
-        pass
+    def __init__(self, client):
+        self.client = client
+        # Select the database and collection
+        self.db = client["sample_mflix"]
+        self.collection = self.db["movies"]
+
     
-    def filter_by_plot(self):
-        pass
-    
-    def filter_by_director(self):
-        pass
-    
-    def get_movies_by_actor_actor(self):
-        pass
-    
-    def get_movies_by_actor_director(self):
-        pass
-    
-    def get_movies_by_director(self):
-        pass
-    
-    def get_movies_by_director_actor(self):
-        pass
+
+    # ---------------------------------------------- OBTENER LAS PELICULAS POR ACTOR -------------------------------------------------
+
+    def getMoviesCast(self, cast, user):
+
+        query = {
+            "$search": {
+                "index": "Movies",
+                "text": { "query": cast, "path": "cast" } 
+            
+            }
+        }
+            # Ejecutar la consulta en Atlas Search
+        results = self.collection.aggregate([query])
+
+        #documentos_json = [doc for doc in results]
+
+        # Mostrar los resultados
+        for result in results:
+            result['timestamp'] = datetime.now()
+            del result["_id"]
+            result["user"] = user
+            self.insertDataLogs(result)
+            print("\n",result)
+
+    # ---------------------------------------------- OBTENER LAS PELICULAS POR DIRECTOR -------------------------------------------------
+
+    def getMoviesDirector(self, director, user):
+
+        query = {
+            "$search": {
+                "index": "Movies",
+                "text": { "query": director, "path": "director" } 
+            }
+        }
+
+        
+            # Ejecutar la consulta en Atlas Search
+        results = self.collection.aggregate([query])
+
+        #documentos_json = [doc for doc in results]
+
+        # Mostrar los resultados
+        for result in results:
+            result['timestamp'] = datetime.now()
+            del result["_id"]
+            result["user"] = user
+            self.insertDataLogs(result)
+            print("\n",result)
+
+
+
+    # ------------------------------------- OBTENER LAS PELICULAS POR PLOD | TITLE | CAST | DIRECTOR ----------------------------------------------
+
+
+    def getMovies(self, title, plot, cast, director, user):
+
+        query = {
+            "$search": {
+                "index": "Movies",
+                "compound": {
+                    "must": [                  
+                    ]
+                }
+            },
+            
+        }
+
+        # Verificar si titulo está vacío, y si no realizo la busqueda por titulo
+
+        if title:
+            query["$search"]["compound"]["must"].append({ "text": { "query": title, "path": "title" } })
+
+        # Verificar si plot está vacío, y si no realizo la busqueda por plot
+
+        if plot:    
+            query["$search"]["compound"]["must"].append({ "text": { "query": plot, "path": "plot" } })
+        
+        # Verificar si cast está vacío, y si no realizo la busqueda por cast
+
+        if cast:
+            query["$search"]["compound"]["must"].append({ "text": { "query": cast, "path": "cast" } })
+
+        # Verificar si director está vacío, y si no realizo la busqueda por director
+
+        if director:
+            query["$search"]["compound"]["must"].append({ "text": { "query": director, "path": "director" } })
+
+        
+        results = self.collection.aggregate([query])
+        
+        
+
+        # Mostrar los resultados
+        for result in results:
+            del result["_id"]
+            result['timestamp'] = datetime.now()
+            result["user"] = user
+            self.insertDataLogs(result)
+            print("\n",result)
+
+
+
+    # ---------------------------------------------- INSERTAR DATOS EN COLECCTION LOGS -------------------------------------------------
+
+    def insertDataLogs(self, json):
+
+        db = self.client["Logs"]
+        collection = db["Logs"]  # Nombre de la colección
+
+        # Insertar un solo documento
+        collection.insert_one(json)
