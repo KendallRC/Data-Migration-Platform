@@ -1,13 +1,16 @@
-from DBRepository import DBRepository
+#from DBRepository import DBRepository
 from pymongo.mongo_client import MongoClient
 from pymongo.server_api import ServerApi
+from flask import jsonify
 from bson.json_util import dumps
 from datetime import datetime
+import json
 
 # ----------------------------------------------------------- CLASE MONGO DB -------------------------------------------------------------------
 
 
-class MongoDBRepository(DBRepository):
+#class MongoDBRepository(DBRepository):
+class MongoDBRepository:
 
     def __init__(self, client):
         self.client = client
@@ -73,6 +76,8 @@ class MongoDBRepository(DBRepository):
 
     def getMovies(self, title, plot, cast, director, user):
 
+        
+
         query = {
             "$search": {
                 "index": "Movies",
@@ -86,36 +91,39 @@ class MongoDBRepository(DBRepository):
 
         # Verificar si titulo está vacío, y si no realizo la busqueda por titulo
 
-        if title:
+        if len(title) > 1:
             query["$search"]["compound"]["must"].append({ "text": { "query": title, "path": "title" } })
 
         # Verificar si plot está vacío, y si no realizo la busqueda por plot
 
-        if plot:    
+        if len(plot) > 1:    
             query["$search"]["compound"]["must"].append({ "text": { "query": plot, "path": "plot" } })
         
         # Verificar si cast está vacío, y si no realizo la busqueda por cast
 
-        if cast:
+        if len(cast) > 1:
             query["$search"]["compound"]["must"].append({ "text": { "query": cast, "path": "cast" } })
 
         # Verificar si director está vacío, y si no realizo la busqueda por director
 
-        if director:
+        if len(director) > 1:
             query["$search"]["compound"]["must"].append({ "text": { "query": director, "path": "director" } })
 
         
         results = self.collection.aggregate([query])
-        
-        
 
+        results = [json.loads(json.dumps(doc, default=str)) for doc in results]
+    
         # Mostrar los resultados
         for result in results:
             del result["_id"]
-            result['timestamp'] = datetime.now()
+            result['timestamp'] = str(datetime.now())
             result["user"] = user
             self.insertDataLogs(result)
-            print("\n",result)
+            del result["_id"]
+            
+        return results
+        
 
 
 
