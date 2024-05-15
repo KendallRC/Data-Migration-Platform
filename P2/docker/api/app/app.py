@@ -32,6 +32,7 @@ def filter_by_title_mongo(title, plot, cast, directors):
   prueba = MongoDBRepository(cnx)
   return jsonify(prueba.getMovies(title, plot, cast, directors, "kendall"))
   pass
+
 """
 @app.route('/filter_by_cast_mongo<cast>', methods=['GET'])
 def filter_by_cast_mongo(cast):
