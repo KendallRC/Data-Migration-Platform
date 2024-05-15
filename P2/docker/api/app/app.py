@@ -39,7 +39,41 @@ CORS(app)
 def filter_by_title_mongo(title, plot, cast, directors, userId):
   prueba = MongoDBRepository(cnx)
 
+  return jsonify(prueba.getMovies(title, plot, cast, directors, userId))
+  # Definir el ID del usuario que deseas consultar
+"""
+  # Obtener la referencia al documento del usuario en Firestore
+  user_ref = db.collection('users').document(userId)
 
+  # Obtener el documento del usuario
+  user_doc = user_ref.get()
+
+  # Verificar si el documento existe
+  if user_doc.exists:
+      # Obtener los datos del documento como un diccionario
+      user_data = user_doc.to_dict()
+
+      # Acceder al nombre del usuario
+      user_name = user_data.get('name')
+
+      if user_name:
+          print(f'El nombre del usuario con ID {userId} es: {user_name}')
+      else:
+          print(f'El usuario con ID {userId} no tiene un nombre asociado.')
+  else:
+      print(f'No se encontró ningún usuario con el ID {userId}.')"""
+  
+
+
+@app.route('/get_movies_by_actor_mongo/<actor>/<userId>', methods=['GET'])
+def get_movies_by_actor_director_mongo(actor, userId):
+    prueba = MongoDBRepository(cnx)
+    return jsonify(prueba.getMoviesCast(actor, userId))
+
+@app.route('/get_movies_by_director_mongo/<director>/<userId>', methods=['GET'])
+def get_movies_by_director_mongo(director, userId):
+    prueba = MongoDBRepository(cnx)
+    return jsonify(prueba.getMoviesDirector(director, userId))
 """
 @app.route('/filter_by_cast_mongo<cast>', methods=['GET'])
 def filter_by_cast_mongo(cast):
