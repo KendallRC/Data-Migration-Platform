@@ -54,7 +54,7 @@ def getMoviesDirector(director, user):
     query = {
         "$search": {
             "index": "Movies",
-            "text": { "query": director, "path": "director" } 
+            "text": { "query": director, "path": "directors" } 
         }
     }
 
@@ -149,7 +149,8 @@ def insertDataLogs(json):
 
 
 #getMoviesCast("Keanu Reeves", "Kendall Rodríguez")
-getMovies("matrix", "estimate", "", "", "Kendall Rodriguez")
+#getMovies("matrix", "estimate", "", "", "Kendall Rodriguez")
+getMoviesDirector("Stephen Herek", "kendall")
 
 #getMoviesTitle("Matrix")
 # Execute the Atlas Search query

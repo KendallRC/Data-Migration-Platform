@@ -34,6 +34,8 @@ class MongoDBRepository:
             # Ejecutar la consulta en Atlas Search
         results = self.collection.aggregate([query])
 
+        results = [json.loads(json.dumps(doc, default=str)) for doc in results]
+
         #documentos_json = [doc for doc in results]
 
         # Mostrar los resultados
@@ -42,7 +44,9 @@ class MongoDBRepository:
             del result["_id"]
             result["user"] = user
             self.insertDataLogs(result)
-            print("\n",result)
+            del result["_id"]
+        
+        return results
 
     # ---------------------------------------------- OBTENER LAS PELICULAS POR DIRECTOR -------------------------------------------------
 
@@ -51,7 +55,7 @@ class MongoDBRepository:
         query = {
             "$search": {
                 "index": "Movies",
-                "text": { "query": director, "path": "director" } 
+                "text": { "query": director, "path": "directors" } 
             }
         }
 
@@ -59,15 +63,18 @@ class MongoDBRepository:
             # Ejecutar la consulta en Atlas Search
         results = self.collection.aggregate([query])
 
+        results = [json.loads(json.dumps(doc, default=str)) for doc in results]
+
         #documentos_json = [doc for doc in results]
 
         # Mostrar los resultados
         for result in results:
             result['timestamp'] = datetime.now()
-            del result["_id"]
             result["user"] = user
             self.insertDataLogs(result)
-            print("\n",result)
+            del result["_id"]
+        
+        return results
 
 
 

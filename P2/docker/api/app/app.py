@@ -8,11 +8,19 @@ from repository.mongoDBRepository import MongoDBRepository
 
 #from repository.neo4jRepository import Neo4jRepository
 
-
+from flask_cors import CORS
 import os
 
 #mongoDBRepository = MongoDBRepository(get_mongo_connector())
+import firebase_admin
+from firebase_admin import credentials
+from firebase_admin import firestore
 
+"""
+# Descarga el archivo JSON de configuración desde Firebase y guárdalo en tu proyecto
+cred = credentials.Certificate("https://console.firebase.google.com/project/app-mobile-6a371/database/app-mobile-6a371-default-rtdb/data/~2F?hl=es-419.json")
+firebase_admin.initialize_app(cred)
+"""
 cnx = get_mongo_connector()
 
 """
@@ -23,15 +31,49 @@ neo4jRepository = Neo4jRepository(get_neo4j_connector(NEO4J_USERNAME,NEO4J_PASSW
 """
 app = Flask(__name__)
 
+CORS(app)
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # MONGO PART #1
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-@app.route('/filter_by_title_mongo/<title>/<plot>/<cast>/<directors>', methods=['GET'])
-def filter_by_title_mongo(title, plot, cast, directors):
- 
+@app.route('/filter_by_title_mongo/<title>/<plot>/<cast>/<directors>/<userId>', methods=['GET'])
+def filter_by_title_mongo(title, plot, cast, directors, userId):
   prueba = MongoDBRepository(cnx)
-  return jsonify(prueba.getMovies(title, plot, cast, directors, "kendall"))
-  pass
+  return jsonify(prueba.getMovies(title, plot, cast, directors, userId))
+  # Definir el ID del usuario que deseas consultar
+"""
+  # Obtener la referencia al documento del usuario en Firestore
+  user_ref = db.collection('users').document(userId)
+
+  # Obtener el documento del usuario
+  user_doc = user_ref.get()
+
+  # Verificar si el documento existe
+  if user_doc.exists:
+      # Obtener los datos del documento como un diccionario
+      user_data = user_doc.to_dict()
+
+      # Acceder al nombre del usuario
+      user_name = user_data.get('name')
+
+      if user_name:
+          print(f'El nombre del usuario con ID {userId} es: {user_name}')
+      else:
+          print(f'El usuario con ID {userId} no tiene un nombre asociado.')
+  else:
+      print(f'No se encontró ningún usuario con el ID {userId}.')"""
+  
+
+
+@app.route('/get_movies_by_actor_mongo/<actor>/<userId>', methods=['GET'])
+def get_movies_by_actor_director_mongo(actor, userId):
+    prueba = MongoDBRepository(cnx)
+    return jsonify(prueba.getMoviesCast(actor, userId))
+
+@app.route('/get_movies_by_director_mongo/<director>/<userId>', methods=['GET'])
+def get_movies_by_director_mongo(director, userId):
+    prueba = MongoDBRepository(cnx)
+    return jsonify(prueba.getMoviesDirector(director, userId))
+
 """
 @app.route('/filter_by_cast_mongo<cast>', methods=['GET'])
 def filter_by_cast_mongo(cast):
