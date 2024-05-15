@@ -1,17 +1,16 @@
 
+from flask import jsonify
 from pymongo.mongo_client import MongoClient
 from pymongo.server_api import ServerApi
 from bson.json_util import dumps
 from datetime import datetime
-
+import json
 
 # ---------------------------------------------------------- CONEXIÓN A MONGO ATLAS -------------------------------------------------------------
 
 uri = "mongodb+srv://kendallRC:Karc2809..@p2.bpprjuw.mongodb.net/?retryWrites=true&w=majority&appName=P2"
-
 # Create a new client and connect to the server
 client = MongoClient(uri, server_api=ServerApi('1'))
-
 # Send a ping to confirm a successful connection
 try:
     client.admin.command('ping')
@@ -113,16 +112,27 @@ def getMovies(title, plot, cast, director, user):
 
     
     results = collection.aggregate([query])
-    
-    
+
+    results = [json.loads(json.dumps(doc, default=str)) for doc in results]
+
+    list = []
 
     # Mostrar los resultados
     for result in results:
         del result["_id"]
-        result['timestamp'] = datetime.now()
+        result['timestamp'] = str(datetime.now())
         result["user"] = user
-        insertDataLogs(result)
+        result["_id"] = "test"
+        print("\n\n",result['timestamp'])
+        #insertDataLogs(result)
         print("\n",result)
+        list.append()
+
+    
+    
+   #list = jsonify(list)
+    #print(list)
+
 
 
 
@@ -139,7 +149,7 @@ def insertDataLogs(json):
 
 
 #getMoviesCast("Keanu Reeves", "Kendall Rodríguez")
-#getMovies("", "death", "Keanu Reeves", "", "Kendall Rodriguez")
+getMovies("matrix", "estimate", "", "", "Kendall Rodriguez")
 
 #getMoviesTitle("Matrix")
 # Execute the Atlas Search query

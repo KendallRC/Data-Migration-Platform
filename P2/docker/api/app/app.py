@@ -1,31 +1,38 @@
-from flask import Flask, request, abort
+from flask import Flask, request, abort, jsonify
 
-from config.neo4j_connector import get_neo4j_connector
+#from config.neo4j_connector import get_neo4j_connector
 
 from config.mongo_connector import get_mongo_connector
 
 from repository.mongoDBRepository import MongoDBRepository
 
-from repository.neo4jRepository import Neo4jRepository
+#from repository.neo4jRepository import Neo4jRepository
 
 
 import os
 
-mongoDBRepository = MongoDBRepository(get_mongo_connector())
+#mongoDBRepository = MongoDBRepository(get_mongo_connector())
 
+cnx = get_mongo_connector()
+
+"""
 NEO4J_USERNAME = os.getenv("NEO4J_USERNAME")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")
 NEO4J_URL = os.getenv("NEO4J_URL")
 neo4jRepository = Neo4jRepository(get_neo4j_connector(NEO4J_USERNAME,NEO4J_PASSWORD,NEO4J_URL))
+"""
 app = Flask(__name__)
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # MONGO PART #1
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-@app.route('/filter_by_title_mongo<title>', methods=['GET'])
-def filter_by_title_mongo(title):
+@app.route('/filter_by_title_mongo/<title>/<plot>/<cast>/<directors>', methods=['GET'])
+def filter_by_title_mongo(title, plot, cast, directors):
+ 
+  prueba = MongoDBRepository(cnx)
+  return jsonify(prueba.getMovies(title, plot, cast, directors, "kendall"))
   pass
-
+"""
 @app.route('/filter_by_cast_mongo<cast>', methods=['GET'])
 def filter_by_cast_mongo(cast):
   pass
@@ -87,5 +94,10 @@ def get_movies_by_director_actor_ne4j(director):
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # PROMETHEUS METRICS
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+"""
+
+@app.route('/', methods=['GET'])
+def test():
+  return "test"
 if __name__ == '__main__':
     app.run(debug=True)
