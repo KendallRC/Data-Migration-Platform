@@ -1,17 +1,10 @@
 from flask import Flask, request, abort, jsonify
-
 #from config.neo4j_connector import get_neo4j_connector
-
 from config.mongo_connector import get_mongo_connector
-
 from repository.mongoDBRepository import MongoDBRepository
-
 #from repository.neo4jRepository import Neo4jRepository
-
 from flask_cors import CORS
 import os
-
-#mongoDBRepository = MongoDBRepository(get_mongo_connector())
 import firebase_admin
 from firebase_admin import credentials
 from firebase_admin import firestore
@@ -32,9 +25,18 @@ neo4jRepository = Neo4jRepository(get_neo4j_connector(NEO4J_USERNAME,NEO4J_PASSW
 app = Flask(__name__)
 
 CORS(app)
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# MONGO PART #1
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+
+#########################################################################################################################################
+############################################################### MONGO QUERYS ############################################################
+#########################################################################################################################################
+
+
+#########################################################################################################################################
+###################################################### FILTER BY TITLE, PLOT, CAST, DIRECTORS ###########################################
+#########################################################################################################################################
+
 @app.route('/filter_by_title_mongo/<title>/<plot>/<cast>/<directors>/<userId>', methods=['GET'])
 def filter_by_title_mongo(title, plot, cast, directors, userId):
   # Definir el ID del usuario que deseas consultar
@@ -65,43 +67,26 @@ def filter_by_title_mongo(title, plot, cast, directors, userId):
   return jsonify(prueba.getMovies(title, plot, cast, directors, userId))
   
   
-
+#########################################################################################################################################
+############################################################## FILTER BY ACTOR ##########################################################
+#########################################################################################################################################
 
 @app.route('/get_movies_by_actor_mongo/<actor>/<userId>', methods=['GET'])
 def get_movies_by_actor_director_mongo(actor, userId):
     prueba = MongoDBRepository(cnx)
     return jsonify(prueba.getMoviesCast(actor, userId))
 
+
+#########################################################################################################################################
+############################################################## FILTER BY DIRECTORS ######################################################
+#########################################################################################################################################
+
 @app.route('/get_movies_by_director_mongo/<director>/<userId>', methods=['GET'])
 def get_movies_by_director_mongo(director, userId):
     prueba = MongoDBRepository(cnx)
     return jsonify(prueba.getMoviesDirector(director, userId))
+
 """
-@app.route('/filter_by_cast_mongo<cast>', methods=['GET'])
-def filter_by_cast_mongo(cast):
-  pass
-
-@app.route('/filter_by_plot_mongo<plot>', methods=['GET'])
-def filter_by_plot_mongo(plot):
-  pass
-
-@app.route('/filter_by_director_mongo<director>', methods=['GET'])
-def filter_by_director_mongo(director):
-  pass
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# MONGO PART #2
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-@app.route('/get_movies_by_actor_director_mongo<actor>', methods=['GET'])
-def get_movies_by_actor_director_mongo(actor):
-    pass
-
-@app.route('/get_movies_by_director_mongo<director>', methods=['GET'])
-def get_movies_by_director_mongo(director):
-    pass
-
-@app.route('/get_movies_by_director_actor_mongo<director>', methods=['GET'])
-def get_movies_by_director_actor_mongo(director):
-    pass
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # NEO4J PART #1
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
