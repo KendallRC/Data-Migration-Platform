@@ -141,7 +141,5 @@ class MongoDBRepository:
         db = self.client["Logs"]
         collection = db["Logs"]  # Nombre de la colección
 
-        self.collection.delete_many({})
-
         # Insertar un solo documento
         collection.insert_one(json)
