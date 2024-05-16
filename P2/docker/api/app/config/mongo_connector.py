@@ -23,3 +23,17 @@ def get_mongo_connector():
         print(e)
     
     return client
+
+    """
+    try:
+        cnx = MongoClient(MONGO_URL)
+        
+        cnx.admin.command('ping')
+        
+        print("You successfully connected to MongoDB!")
+        
+    except Exception as e:
+        print(e)
+        
+        return None
+    """
