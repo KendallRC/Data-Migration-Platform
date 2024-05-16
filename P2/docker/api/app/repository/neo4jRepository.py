@@ -15,9 +15,12 @@ class Neo4jRepository():
             devolver.append ({'title' :resultado['m.title'], 'plot':resultado['m.tagline'],
                     'year':resultado['m.released'],
                     'cast':self.getActoresDePelicula(resultado['m.title']),
+                    'directores':self.getDirectoresDePelicula(resultado['m.title'])})
+            self.mongo.insertDataLogs({'title' :resultado['m.title'], 'plot':resultado['m.tagline'],
+                    'year':resultado['m.released'],
+                    'cast':self.getActoresDePelicula(resultado['m.title']),
                     'directores':self.getDirectoresDePelicula(resultado['m.title']),
                     'timestamp':datetime.now(),'user':user})
-            self.mongo.insertDataLogs(devolver[-1])
         return devolver
 
     '''
