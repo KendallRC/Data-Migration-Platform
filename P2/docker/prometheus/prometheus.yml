@@ -1,0 +1,9 @@
+global:
+  scrape_interval: "15s"
+
+scrape_configs:
+
+- job_name: 'P2'
+  static_configs:
+  - targets: ['app-sv:5000']
+  metrics_path: /metrics
