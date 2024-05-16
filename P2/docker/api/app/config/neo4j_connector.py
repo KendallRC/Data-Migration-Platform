@@ -1,10 +1,7 @@
 import os
 
-from dotenv import load_dotenv
-
 from neo4j import GraphDatabase
 
-load_dotenv()
 
 def get_neo4j_connector(username, password,url):
   

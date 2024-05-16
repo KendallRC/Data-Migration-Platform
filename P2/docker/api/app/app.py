@@ -13,14 +13,14 @@ from firebase_admin import firestore
 
 
 # Descarga el archivo JSON de configuración desde Firebase y guárdalo en tu proyecto
-cred = credentials.Certificate('app-mobile-6a371-firebase-adminsdk-tval3-30082b4646.json')
-firebase_admin.initialize_app(cred)
+#cred = credentials.Certificate('app-mobile-6a371-firebase-adminsdk-tval3-30082b4646.json')
+#firebase_admin.initialize_app(cred)
 
 cnx = get_mongo_connector()
 NEO4J_PASSWORD = "movies"
 NEO4J_USERNAME = "movies"
 NEO4J_URL = "neo4j+s://demo.neo4jlabs.com:7687"
-neo4jRepository = Neo4jRepository(get_neo4j_connector(NEO4J_USERNAME,NEO4J_PASSWORD,NEO4J_URL))
+neo4jRepository = Neo4jRepository(get_neo4j_connector(NEO4J_USERNAME,NEO4J_PASSWORD,NEO4J_URL),MongoDBRepository(cnx))
 
 """
 NEO4J_USERNAME = os.getenv("NEO4J_USERNAME")
@@ -31,7 +31,6 @@ neo4jRepository = Neo4jRepository(get_neo4j_connector(NEO4J_USERNAME,NEO4J_PASSW
 app = Flask(__name__)
 
 CORS(app)
-
 
 
 #########################################################################################################################################
@@ -48,9 +47,10 @@ def filter_by_title_mongo(title, plot, cast, directors, userId):
   # Definir el ID del usuario que deseas consultar
 
   # Obtener la referencia al documento del usuario en Firestore
-  user_ref = db.collection('users').document(userId)
+  #user_ref = db.collection('users').document(userId)
 
   # Obtener el documento del usuario
+  '''
   user_doc = user_ref.get()
 
   # Verificar si el documento existe
@@ -67,7 +67,7 @@ def filter_by_title_mongo(title, plot, cast, directors, userId):
           print(f'El usuario con ID {userId} no tiene un nombre asociado.')
   else:
       print(f'No se encontró ningún usuario con el ID {userId}.')
-
+'''
   prueba = MongoDBRepository(cnx)
 
   return jsonify(prueba.getMovies(title, plot, cast, directors, userId))
@@ -99,18 +99,18 @@ def get_movies_by_director_mongo(director, userId):
 ###################################################### FILTER BY TITLE, PLOT, CAST, DIRECTORS ###########################################
 #########################################################################################################################################
 
-@app.route('/filter_by_neo4j/<title>/<plot>/<cast>/<directors>', methods=['GET'])
-def filter_by_neo4j(title, plot, cast, directors):
-  return jsonify(neo4jRepository.buscarPeliculasTodosLosFiltros(title,plot,cast,directors))
+@app.route('/filter_by_neo4j/<title>/<plot>/<cast>/<directors>/<user>', methods=['GET'])
+def filter_by_neo4j(title, plot, cast, directors,user):
+  return jsonify(neo4jRepository.buscarPeliculasTodosLosFiltros(title,plot,cast,directors,user))
   pass
 
 #########################################################################################################################################
 ############################################################## FILTER BY ACTOR ##########################################################
 #########################################################################################################################################
 
-@app.route('/search_acted_movies_neo4j/<actor>', methods=['GET'])
-def search_acted_movies_neo4j(actor):
-  return jsonify(neo4jRepository.getPeliculasActuadas(actor))
+@app.route('/search_acted_movies_neo4j/<actor>/<user>', methods=['GET'])
+def search_acted_movies_neo4j(actor,user):
+  return jsonify(neo4jRepository.getPeliculasActuadas(actor,user))
   pass
 
 
@@ -118,9 +118,9 @@ def search_acted_movies_neo4j(actor):
 ############################################################## FILTER BY DIRECTORS ######################################################
 #########################################################################################################################################
 
-@app.route('/search_directed_movies_neo4j/<director>', methods=['GET'])
-def search_directed_movies_neo4j(director):
-  return jsonify(neo4jRepository.getPeliculasDirigidas(director))
+@app.route('/search_directed_movies_neo4j/<director>/<user>', methods=['GET'])
+def search_directed_movies_neo4j(director,user):
+  return jsonify(neo4jRepository.getPeliculasDirigidas(director,user))
   pass
 
 

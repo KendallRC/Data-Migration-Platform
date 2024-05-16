@@ -1,18 +1,23 @@
+from datetime import datetime
 class Neo4jRepository():
-    def __init__(self, driver):
+    def __init__(self, driver,mongo):
         self.driver = driver
+        self.mongo = mongo
 
     '''
     Recopila los datos de las peliculas encontradas para que este en el formato de un json
     Devuelve una lista de json
     '''
-    def recopilarDatosPeliculas(self, resultados):
+    def recopilarDatosPeliculas(self, resultados,user):
+        
         devolver = []
         for resultado in resultados.records:
             devolver.append ({'title' :resultado['m.title'], 'plot':resultado['m.tagline'],
                     'year':resultado['m.released'],
                     'cast':self.getActoresDePelicula(resultado['m.title']),
-                    'directores':self.getDirectoresDePelicula(resultado['m.title'])})
+                    'directores':self.getDirectoresDePelicula(resultado['m.title']),
+                    'timestamp':datetime.now(),'user':user})
+            self.mongo.insertDataLogs(devolver[-1])
         return devolver
 
     '''
@@ -24,14 +29,6 @@ class Neo4jRepository():
         for resultado in resultados.records:
             devolver.append ({'born' :resultado['p.born'], 'name':resultado['p.name']})
         return devolver
-
-    '''
-    obtiene los datos de todas las peliculas existentes
-    '''
-    def getPeliculas(self):
-        resultados = self.driver.execute_query("MATCH (m:Movie) RETURN m.title, m.tagline, m.released, m.votes")
-        datos = self.recopilarDatosPeliculas(resultados)
-        return datos
 
 
     '''
@@ -53,30 +50,23 @@ class Neo4jRepository():
     '''
     Busca Las peliculas en el que la persona indicada es actor
     ''' 
-    def getPeliculasActuadas(self, nombre):
+    def getPeliculasActuadas(self, nombre,user):
         resultados = self.driver.execute_query("MATCH (p:Person {name: $name})-[r:ACTED_IN]-(m:Movie) RETURN m.title, m.tagline, m.released, m.votes",name=nombre)
-        datos = self.recopilarDatosPeliculas(resultados)
+        datos = self.recopilarDatosPeliculas(resultados,user)
         return datos
           
     '''
     Busca Las peliculas en el que la persona indicada es director
     '''    
-    def getPeliculasDirigidas(self, nombre):
+    def getPeliculasDirigidas(self, nombre,user):
         resultados = self.driver.execute_query("MATCH (p:Person {name: $name})-[d:DIRECTED]-(m:Movie) RETURN m.title, m.tagline, m.released, m.votes",name=nombre)
-        datos = self.recopilarDatosPeliculas(resultados)
+        datos = self.recopilarDatosPeliculas(resultados,user)
         return datos
 
     '''
-    Busca coincidencias con el titulo que se le indica y devuelve las peliculas con toda su informacion
-    '''
-    def buscarPeliculas(self, titulo):
-        resultados = self.driver.execute_query("MATCH (m:Movie) WHERE m.title =~ '(?i).*{}.*' RETURN m.title, m.tagline, m.released, m.votes".format(titulo))
-        datos = self.recopilarDatosPeliculas(resultados)
-        return datos
-    '''
     Filtra de manera dinamica las peliculas basandose en el titulo, tagline, actor, director
     '''
-    def buscarPeliculasTodosLosFiltros(self, titulo,tagline, actor, director):
+    def buscarPeliculasTodosLosFiltros(self, titulo,tagline, actor, director,user):
             q1 = ""
             q2 = ""
             q3 = ""
@@ -97,5 +87,5 @@ class Neo4jRepository():
             resultados = self.driver.execute_query( 
                                             consulta, name1 = director, name2 = actor
                                             )                               
-            datos = self.recopilarDatosPeliculas(resultados)
+            datos = self.recopilarDatosPeliculas(resultados,user)
             return datos
