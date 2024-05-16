@@ -16,11 +16,11 @@ import firebase_admin
 from firebase_admin import credentials
 from firebase_admin import firestore
 
-"""
+
 # Descarga el archivo JSON de configuración desde Firebase y guárdalo en tu proyecto
-cred = credentials.Certificate("https://console.firebase.google.com/project/app-mobile-6a371/database/app-mobile-6a371-default-rtdb/data/~2F?hl=es-419.json")
+cred = credentials.Certificate('app-mobile-6a371-firebase-adminsdk-tval3-30082b4646.json')
 firebase_admin.initialize_app(cred)
-"""
+
 cnx = get_mongo_connector()
 
 """
@@ -37,11 +37,8 @@ CORS(app)
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 @app.route('/filter_by_title_mongo/<title>/<plot>/<cast>/<directors>/<userId>', methods=['GET'])
 def filter_by_title_mongo(title, plot, cast, directors, userId):
-  prueba = MongoDBRepository(cnx)
-
-  return jsonify(prueba.getMovies(title, plot, cast, directors, userId))
   # Definir el ID del usuario que deseas consultar
-"""
+
   # Obtener la referencia al documento del usuario en Firestore
   user_ref = db.collection('users').document(userId)
 
@@ -61,7 +58,12 @@ def filter_by_title_mongo(title, plot, cast, directors, userId):
       else:
           print(f'El usuario con ID {userId} no tiene un nombre asociado.')
   else:
-      print(f'No se encontró ningún usuario con el ID {userId}.')"""
+      print(f'No se encontró ningún usuario con el ID {userId}.')
+
+  prueba = MongoDBRepository(cnx)
+
+  return jsonify(prueba.getMovies(title, plot, cast, directors, userId))
+  
   
 
 

@@ -9,8 +9,12 @@ import os
 def get_mongo_connector():
   
     #MONGO_URL = os.getenv("MONGO_URL")
+    #user = os.getenv("MONGO_USER")
+    #password = os.getenv("MONGO_PASSWORD")
 
-    uri = "mongodb+srv://kendallRC:Karc2809..@p2.bpprjuw.mongodb.net/?retryWrites=true&w=majority&appName=P2"
+    #uri = "mongodb+srv://" + user + ":" + password + "@p2.bpprjuw.mongodb.net/?retryWrites=true&w=majority&appName=P2"
+
+    uri = "mongodb+srv://KendallRC:Karc2809..@p2.bpprjuw.mongodb.net/?retryWrites=true&w=majority&appName=P2"
 
     # Create a new client and connect to the server
     client = MongoClient(uri, server_api=ServerApi('1'))
@@ -23,17 +27,3 @@ def get_mongo_connector():
         print(e)
     
     return client
-
-    """
-    try:
-        cnx = MongoClient(MONGO_URL)
-        
-        cnx.admin.command('ping')
-        
-        print("You successfully connected to MongoDB!")
-        
-    except Exception as e:
-        print(e)
-        
-        return None
-    """

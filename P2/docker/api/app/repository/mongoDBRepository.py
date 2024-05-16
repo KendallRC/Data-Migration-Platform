@@ -1,4 +1,3 @@
-#from DBRepository import DBRepository
 from pymongo.mongo_client import MongoClient
 from pymongo.server_api import ServerApi
 from flask import jsonify
@@ -9,7 +8,6 @@ import json
 # ----------------------------------------------------------- CLASE MONGO DB -------------------------------------------------------------------
 
 
-#class MongoDBRepository(DBRepository):
 class MongoDBRepository:
 
     def __init__(self, client):
