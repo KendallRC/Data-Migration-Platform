@@ -10,7 +10,7 @@ def get_mongo_connector():
   
     #MONGO_URL = os.getenv("MONGO_URL")
 
-    uri = "mongodb+srv://kendallRC:Karc2809..@p2.bpprjuw.mongodb.net/?retryWrites=true&w=majority&appName=P2"
+    uri = "mongodb+srv://favargasc:6A90nYHfqrN5fez5@p2.ztzr4gb.mongodb.net/?retryWrites=true&w=majority&appName=P2"
 
     # Create a new client and connect to the server
     client = MongoClient(uri, server_api=ServerApi('1'))

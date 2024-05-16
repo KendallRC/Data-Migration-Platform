@@ -16,15 +16,18 @@ class MongoDBRepository:
         self.db = client["sample_mflix"]
         self.collection = self.db["movies"]
 
+
     
 
     # ---------------------------------------------- OBTENER LAS PELICULAS POR ACTOR -------------------------------------------------
 
     def getMoviesCast(self, cast, user):
 
+        
+
         query = {
             "$search": {
-                "index": "Movies",
+                "index": "default",
                 "text": { "query": cast, "path": "cast" } 
             
             }
@@ -52,7 +55,7 @@ class MongoDBRepository:
 
         query = {
             "$search": {
-                "index": "Movies",
+                "index": "default",
                 "text": { "query": director, "path": "directors" } 
             }
         }
@@ -81,11 +84,9 @@ class MongoDBRepository:
 
     def getMovies(self, title, plot, cast, director, user):
 
-        
-
         query = {
             "$search": {
-                "index": "Movies",
+                "index": "default",
                 "compound": {
                     "must": [                  
                     ]
@@ -136,8 +137,11 @@ class MongoDBRepository:
 
     def insertDataLogs(self, json):
 
+
         db = self.client["Logs"]
         collection = db["Logs"]  # Nombre de la colección
+
+        self.collection.delete_many({})
 
         # Insertar un solo documento
         collection.insert_one(json)
