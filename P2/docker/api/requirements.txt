@@ -9,3 +9,5 @@ python-dotenv
 pymongo
 
 neo4j
+
+firebase_admin

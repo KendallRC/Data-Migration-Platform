@@ -1,6 +1,4 @@
-from DBRepository import DBRepository
-
-class Neo4jRepository(DBRepository):
+class Neo4jRepository():
     def __init__(self, driver):
         self.driver = driver
 
