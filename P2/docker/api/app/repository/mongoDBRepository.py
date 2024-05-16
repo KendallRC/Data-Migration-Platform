@@ -5,6 +5,7 @@ from bson.json_util import dumps
 from datetime import datetime
 import json
 
+
 # ----------------------------------------------------------- CLASE MONGO DB -------------------------------------------------------------------
 
 
@@ -27,7 +28,7 @@ class MongoDBRepository:
 
         query = {
             "$search": {
-                "index": "default",
+                "index": "Movies",
                 "text": { "query": cast, "path": "cast" } 
             
             }
@@ -55,7 +56,7 @@ class MongoDBRepository:
 
         query = {
             "$search": {
-                "index": "default",
+                "index": "Movies",
                 "text": { "query": director, "path": "directors" } 
             }
         }
@@ -86,7 +87,7 @@ class MongoDBRepository:
 
         query = {
             "$search": {
-                "index": "default",
+                "index": "Movies",
                 "compound": {
                     "must": [                  
                     ]
