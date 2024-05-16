@@ -31,14 +31,16 @@ spec:
       containers:
         - name: {{ .Values.app.name }}
           image: {{ .Values.app.image }}
+          ports:
+            - containerPort: {{ .Values.app.local_port }}
           resources:
-            requests:
-              cpu: {{ .Values.app.cpu }}
-              memory: {{ .Values.app.memory }}
             limits:
               cpu: {{ .Values.app.cpu_limit }}
               memory: {{ .Values.app.memory_limit }}
-          command: ["python", "-u", "app.py"]
+            requests:
+              cpu: {{ .Values.app.cpu }}
+              memory: {{ .Values.app.memory }}
+          command: ["flask", "run", "--host=0.0.0.0", "--port=5000"]
           env:
             - name: 'MONGO_URL'
               valueFrom:
@@ -77,5 +79,6 @@ spec:
                   key: firebase_path
 
             - name: 'PORT'
-              value: "{{ .Values.app.local_port }}"
+              value: "{{ toString .Values.app.local_port }}"
+
 {{- end }}

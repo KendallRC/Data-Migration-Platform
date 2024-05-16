@@ -11,6 +11,5 @@ spec:
     - protocol: TCP
       port: {{ .Values.app.local_port }}
       targetPort: {{ .Values.app.local_port }}
-      name: http
 
 {{- end }}
