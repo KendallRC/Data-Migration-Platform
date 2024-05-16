@@ -96,22 +96,22 @@ class MongoDBRepository:
 
         # Verificar si titulo está vacío, y si no realizo la busqueda por titulo
 
-        if len(title) > 1:
+        if title != "'":
             query["$search"]["compound"]["must"].append({ "text": { "query": title, "path": "title" } })
 
         # Verificar si plot está vacío, y si no realizo la busqueda por plot
 
-        if len(plot) > 1:    
+        if plot != "'":    
             query["$search"]["compound"]["must"].append({ "text": { "query": plot, "path": "plot" } })
         
         # Verificar si cast está vacío, y si no realizo la busqueda por cast
 
-        if len(cast) > 1:
+        if cast != "'":
             query["$search"]["compound"]["must"].append({ "text": { "query": cast, "path": "cast" } })
 
         # Verificar si director está vacío, y si no realizo la busqueda por director
 
-        if len(director) > 1:
+        if director != "'":
             query["$search"]["compound"]["must"].append({ "text": { "query": director, "path": "director" } })
 
         
