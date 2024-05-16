@@ -6,6 +6,8 @@ COPY app/ .
 
 RUN pip install -r requirements.txt
 
-#RUN python -u tests.py
+RUN ls
+RUN python -u tests.py
+
 
 EXPOSE 5000
