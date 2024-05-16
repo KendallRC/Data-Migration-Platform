@@ -1,35 +1,107 @@
 from flask import Flask, request, abort, jsonify
-#from config.neo4j_connector import get_neo4j_connector
 from config.mongo_connector import get_mongo_connector
 from repository.mongoDBRepository import MongoDBRepository
 from config.neo4j_connector import get_neo4j_connector
 from repository.neo4jRepository import Neo4jRepository
-#from repository.neo4jRepository import Neo4jRepository
 from flask_cors import CORS
-import os
-import firebase_admin
-from firebase_admin import firestore
 from firebase_admin import credentials, db, initialize_app
+from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 
-# Descarga el archivo JSON de configuración desde Firebase y guárdalo en tu proyecto
-#cred = credentials.Certificate('app-mobile-6a371-firebase-adminsdk-tval3-30082b4646.json')
-#firebase_admin.initialize_app(cred)
 
-cnx = get_mongo_connector()
+MONGO_URL = "mongodb+srv://kendall:1234@cluster0.qw1evub.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
+cnx = get_mongo_connector(MONGO_URL)
+
+
 NEO4J_PASSWORD = "movies"
 NEO4J_USERNAME = "movies"
 NEO4J_URL = "neo4j+s://demo.neo4jlabs.com:7687"
 neo4jRepository = Neo4jRepository(get_neo4j_connector(NEO4J_USERNAME,NEO4J_PASSWORD,NEO4J_URL),MongoDBRepository(cnx))
 
 """
+
+####################################################### VARIABLES DE ENTORNO DE NEO4J ##########################################################
+
 NEO4J_USERNAME = os.getenv("NEO4J_USERNAME")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")
 NEO4J_URL = os.getenv("NEO4J_URL")
 neo4jRepository = Neo4jRepository(get_neo4j_connector(NEO4J_USERNAME,NEO4J_PASSWORD,NEO4J_URL))
+
+
+####################################################### VARIABLES DE ENTORNO DE MONGO ##########################################################
+
+#MONGO_URL = os.getenv("MONGO_URL")
+
+cnx = get_mongo_connector(MONGO_URL)
+
 """
+
 app = Flask(__name__)
 
 CORS(app)
+
+
+
+#########################################################################################################################################
+########################################################### MONGO METRICS ###############################################################
+#########################################################################################################################################
+
+
+MONGO_FILTER_BY_TITLE_COUNTER = Counter('mongo_filter_by_title_counter', 'Description of counter for filtering by title')
+MONGO_FILTER_BY_TITLE_HISTOGRAM = Histogram('mongo_filter_by_title_latency_seconds', 'Description of histogram for latency of requests related to filtering by title')
+
+MONGO_FILTER_BY_CAST_COUNTER = Counter('mongo_filter_by_cast_counter', 'Description of counter for filtering by cast')
+MONGO_FILTER_BY_CAST_HISTOGRAM = Histogram('mongo_filter_by_cast_latency_seconds', 'Description of histogram for latency of requests related to filtering by cast')
+
+MONGO_FILTER_BY_PLOT_COUNTER = Counter('mongo_filter_by_plot_counter', 'Description of counter for filtering by plot')
+MONGO_FILTER_BY_PLOT_HISTOGRAM = Histogram('mongo_filter_by_plot_latency_seconds', 'Description of histogram for latency of requests related to filtering by plot')
+
+MONGO_FILTER_BY_DIRECTOR_COUNTER = Counter('mongo_filter_by_director_counter', 'Description of counter for filtering by director')
+MONGO_FILTER_BY_DIRECTOR_HISTOGRAM = Histogram('mongo_filter_by_director_latency_seconds', 'Description of histogram for latency of requests related to filtering by director')
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+MONGO_ACTOR_FROM_CAST_IS_ACTOR_COUNTER = Counter('mongo_actor_from_cast_is_actor_counter', 'Description of counter for filtering actors by title')
+MONGO_ACTOR_FROM_CAST_IS_ACTOR_HISTOGRAM = Histogram('mongo_actor_from_cast_is_actor_latency_seconds', 'Description of histogram for latency of requests related to filtering actors by title')
+
+MONGO_ACTOR_FROM_CAST_IS_DIRECTOR_COUNTER = Counter('mongo_actor_from_cast_is_director_counter', 'Description of counter for filtering directors by title')
+MONGO_ACTOR_FROM_CAST_IS_DIRECTOR_HISTOGRAM = Histogram('mongo_actor_from_cast_is_director_latency_seconds', 'Description of histogram for latency of requests related to filtering directors by title')
+
+MONGO_DIRECTOR_IS_DIRECTOR_COUNTER = Counter('mongo_director_is_director_counter', 'Description of counter for filtering directors by title')
+MONGO_DIRECTOR_IS_DIRECTOR_HISTOGRAM = Histogram('mongo_director_is_director_latency_seconds', 'Description of histogram for latency of requests related to filtering directors by title')
+
+MONGO_DIRECTOR_IS_ACTOR_COUNTER = Counter('mongo_director_is_actor_counter', 'Description of counter for filtering actors by title')
+MONGO_DIRECTOR_IS_ACTOR_HISTOGRAM = Histogram('mongo_director_is_actor_latency_seconds', 'Description of histogram for latency of requests related to filtering actors by title')
+
+
+#########################################################################################################################################
+########################################################### NEO4J METRICS ###############################################################
+#########################################################################################################################################
+
+
+NEO4J_FILTER_BY_TITLE_COUNTER = Counter('neo4j_filter_by_title_counter', 'Description of counter for filtering by title')
+NEO4J_FILTER_BY_TITLE_HISTOGRAM = Histogram('filter_by_title_latency_seconds', 'Description of histogram for latency of requests related to filtering by title')
+
+NEO4J_FILTER_BY_CAST_COUNTER = Counter('neo4j_filter_by_cast_counter', 'Description of counter for filtering by cast')
+NEO4J_FILTER_BY_CAST_HISTOGRAM = Histogram('neo4j_filter_by_cast_latency_seconds', 'Description of histogram for latency of requests related to filtering by cast')
+
+NEO4J_FILTER_BY_PLOT_COUNTER = Counter('neo4j_filter_by_plot_counter', 'Description of counter for filtering by plot')
+NEO4J_FILTER_BY_PLOT_HISTOGRAM = Histogram('neo4j_filter_by_plot_latency_seconds', 'Description of histogram for latency of requests related to filtering by plot')
+
+NEO4J_FILTER_BY_DIRECTOR_COUNTER = Counter('neo4j_filter_by_director_counter', 'Description of counter for filtering by director')
+NEO4J_FILTER_BY_DIRECTOR_HISTOGRAM = Histogram('neo4j_filter_by_director_latency_seconds', 'Description of histogram for latency of requests related to filtering by director')
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+NEO4J_ACTOR_FROM_CAST_IS_ACTOR_COUNTER = Counter('neo4j_actor_from_cast_is_actor_counter', 'Description of counter for filtering actors by title')
+NEO4J_ACTOR_FROM_CAST_IS_ACTOR_HISTOGRAM = Histogram('neo4j_actor_from_cast_is_actor_latency_seconds', 'Description of histogram for latency of requests related to filtering actors by title')
+
+NEO4J_ACTOR_FROM_CAST_IS_DIRECTOR_COUNTER = Counter('neo4j_actor_from_cast_is_director_counter', 'Description of counter for filtering directors by title')
+NEO4J_ACTOR_FROM_CAST_IS_DIRECTOR_HISTOGRAM = Histogram('neo4j_actor_from_cast_is_director_latency_seconds', 'Description of histogram for latency of requests related to filtering directors by title')
+
+NEO4J_DIRECTOR_IS_DIRECTOR_COUNTER = Counter('neo4j_director_is_director_counter', 'Description of counter for filtering directors by title')
+NEO4J_DIRECTOR_IS_DIRECTOR_HISTOGRAM = Histogram('neo4j_director_is_director_latency_seconds', 'Description of histogram for latency of requests related to filtering directors by title')
+
+NEO4J_DIRECTOR_IS_ACTOR_COUNTER = Counter('neo4j_director_is_actor_counter', 'Description of counter for filtering actors by title')
+NEO4J_DIRECTOR_IS_ACTOR_HISTOGRAM = Histogram('neo4j_director_is_actor_latency_seconds', 'Description of histogram for latency of requests related to filtering actors by title')
+
+
 
 
 #########################################################################################################################################
@@ -37,9 +109,9 @@ CORS(app)
 #########################################################################################################################################
 
 
-def get_username(userID):
+def get_username(uuid):
   try:
-    cred = credentials.Certificate("./app-mobile-6a371-firebase-adminsdk-tval3-30082b4646.json")
+    cred = credentials.Certificate("./app-mobile-6a371-firebase-adminsdk-tval3-cf0415f917.json")
 
     initialize_app(cred, {
       'databaseURL': 'https://app-mobile-6a371-default-rtdb.firebaseio.com/'
@@ -48,7 +120,7 @@ def get_username(userID):
 
     datos = db.reference("/").get()
 
-    name = datos[userID]['nombre']
+    name = datos[uuid]['nombre']
     
     return name
     
@@ -56,9 +128,10 @@ def get_username(userID):
     return None
 
 
-#########################################################################################################################################
-############################################################### MONGO QUERYS ############################################################
-#########################################################################################################################################
+
+# ---------------------------------------------------------------------------------------------------------------------------------------
+#-------------------------------------------------------------- MONGO QUERYS ------------------------------------------------------------
+# ---------------------------------------------------------------------------------------------------------------------------------------
 
 
 #########################################################################################################################################
@@ -94,9 +167,12 @@ def get_movies_by_director_mongo(director, userId):
     prueba = MongoDBRepository(cnx)
     return jsonify(prueba.getMoviesDirector(director, userId))
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# NEO4J 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# ---------------------------------------------------------------------------------------------------------------------------------------
+#-------------------------------------------------------------- NEO4J QUERYS ------------------------------------------------------------
+# ---------------------------------------------------------------------------------------------------------------------------------------
+
+
 #########################################################################################################################################
 ###################################################### FILTER BY TITLE, PLOT, CAST, DIRECTORS ###########################################
 #########################################################################################################################################
@@ -104,7 +180,6 @@ def get_movies_by_director_mongo(director, userId):
 @app.route('/filter_by_neo4j/<title>/<plot>/<cast>/<directors>/<user>', methods=['GET'])
 def filter_by_neo4j(title, plot, cast, directors,user):
   return jsonify(neo4jRepository.buscarPeliculasTodosLosFiltros(title,plot,cast,directors,user))
-  pass
 
 #########################################################################################################################################
 ############################################################## FILTER BY ACTOR ##########################################################
@@ -113,7 +188,6 @@ def filter_by_neo4j(title, plot, cast, directors,user):
 @app.route('/search_acted_movies_neo4j/<actor>/<user>', methods=['GET'])
 def search_acted_movies_neo4j(actor,user):
   return jsonify(neo4jRepository.getPeliculasActuadas(actor,user))
-  pass
 
 
 #########################################################################################################################################
@@ -123,14 +197,16 @@ def search_acted_movies_neo4j(actor,user):
 @app.route('/search_directed_movies_neo4j/<director>/<user>', methods=['GET'])
 def search_directed_movies_neo4j(director,user):
   return jsonify(neo4jRepository.getPeliculasDirigidas(director,user))
-  pass
 
 
-"""
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# PROMETHEUS METRICS
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-"""
+# ---------------------------------------------------------------------------------------------------------------------------------------
+#-------------------------------------------------------------- PROMETHEUS METRICS ------------------------------------------------------
+# ---------------------------------------------------------------------------------------------------------------------------------------
+
+@app.route('/metrics', methods=['GET'])
+def prometheus_metrics():
+  return generate_latest(), 200, {'Content-Type': CONTENT_TYPE_LATEST}
+
 
 if __name__ == '__main__':
     app.run(debug=True)

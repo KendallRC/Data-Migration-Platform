@@ -1,19 +1,15 @@
 from pymongo.mongo_client import MongoClient
 from pymongo.mongo_client import MongoClient
 from pymongo.server_api import ServerApi
-#from dotenv import load_dotenv
+from dotenv import load_dotenv
 import os
 
 #load_dotenv()
 
-def get_mongo_connector():
+def get_mongo_connector(url):
   
-    #MONGO_URL = os.getenv("MONGO_URL")
-
-    uri = "mongodb+srv://kendall:1234@cluster0.qw1evub.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
-
     # Create a new client and connect to the server
-    client = MongoClient(uri, server_api=ServerApi('1'))
+    client = MongoClient(url, server_api=ServerApi('1'))
 
     # Send a ping to confirm a successful connection
     try:

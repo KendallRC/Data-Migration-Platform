@@ -1,16 +1,21 @@
-from config.mongo_connector import get_mongo_connector
-from repository.mongoDBRepository import MongoDBRepository
-from config.neo4j_connector import get_neo4j_connector
-from repository.neo4jRepository import Neo4jRepository
+from firebase_admin import credentials, db, initialize_app
 
-cnx = get_mongo_connector()
-NEO4J_PASSWORD = "movies"
-NEO4J_USERNAME = "movies"
-NEO4J_URL = "neo4j+s://demo.neo4jlabs.com:7687"
-neo4jRepository = Neo4jRepository(get_neo4j_connector(NEO4J_USERNAME,NEO4J_PASSWORD,NEO4J_URL),MongoDBRepository(cnx))
+def get_username(uuid):
+  try:
+    cred = credentials.Certificate("./app-mobile-6a371-firebase-adminsdk-tval3-cf0415f917.json")
 
-director = "Lana Wachowski"
-user = "Brandon"
+    initialize_app(cred, {
+      'databaseURL': 'https://app-mobile-6a371-default-rtdb.firebaseio.com/'
+      }
+    )
 
-print(neo4jRepository.getPeliculasDirigidas(director,user))
+    datos = db.reference("/").get()
 
+    name = datos[uuid]['nombre']
+    
+    return name
+    
+  except Exception as e:
+    return e
+
+print(get_username('W8FVxfeueLRfC2VmOTjSXUKFHFC2'))
