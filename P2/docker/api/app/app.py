@@ -130,8 +130,5 @@ def search_directed_movies_neo4j(director):
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 """
 
-@app.route('/', methods=['GET'])
-def test():
-  return "test"
 if __name__ == '__main__':
     app.run(debug=True)
