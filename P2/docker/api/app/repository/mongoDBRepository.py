@@ -114,7 +114,7 @@ class MongoDBRepository:
         # Verificar si director está vacío, y si no realizo la busqueda por director
 
         if director != "'":
-            query["$search"]["compound"]["must"].append({ "text": { "query": director, "path": "director" } })
+            query["$search"]["compound"]["must"].append({ "text": { "query": director, "path": "directors" } })
 
         
         results = self.collection.aggregate([query])
