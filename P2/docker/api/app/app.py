@@ -69,10 +69,10 @@ def get_username(userID):
 def filter_by_title_mongo(title, plot, cast, directors, userId):
  
   user = get_username(userId)
-  
+
   prueba = MongoDBRepository(cnx)
 
-  return jsonify(prueba.getMovies(title, plot, cast, directors, userId))
+  return jsonify(prueba.getMovies(title, plot, cast, directors, user))
   
   
 #########################################################################################################################################
