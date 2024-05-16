@@ -154,8 +154,9 @@ def filter_by_title_mongo(title, plot, cast, directors, userId):
 
 @app.route('/get_movies_by_actor_mongo/<actor>/<userId>', methods=['GET'])
 def get_movies_by_actor_director_mongo(actor, userId):
+    user = get_username(userId)
     prueba = MongoDBRepository(cnx)
-    return jsonify(prueba.getMoviesCast(actor, userId))
+    return jsonify(prueba.getMoviesCast(actor, user))
 
 
 #########################################################################################################################################
@@ -164,8 +165,9 @@ def get_movies_by_actor_director_mongo(actor, userId):
 
 @app.route('/get_movies_by_director_mongo/<director>/<userId>', methods=['GET'])
 def get_movies_by_director_mongo(director, userId):
+    user = get_username(userId)
     prueba = MongoDBRepository(cnx)
-    return jsonify(prueba.getMoviesDirector(director, userId))
+    return jsonify(prueba.getMoviesDirector(director, user))
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------
@@ -178,7 +180,8 @@ def get_movies_by_director_mongo(director, userId):
 #########################################################################################################################################
 
 @app.route('/filter_by_neo4j/<title>/<plot>/<cast>/<directors>/<user>', methods=['GET'])
-def filter_by_neo4j(title, plot, cast, directors,user):
+def filter_by_neo4j(title, plot, cast, directors,userId):
+  user = get_username(userId)
   return jsonify(neo4jRepository.buscarPeliculasTodosLosFiltros(title,plot,cast,directors,user))
 
 #########################################################################################################################################
@@ -186,7 +189,8 @@ def filter_by_neo4j(title, plot, cast, directors,user):
 #########################################################################################################################################
 
 @app.route('/search_acted_movies_neo4j/<actor>/<user>', methods=['GET'])
-def search_acted_movies_neo4j(actor,user):
+def search_acted_movies_neo4j(actor,userId):
+  user = get_username(userId)
   return jsonify(neo4jRepository.getPeliculasActuadas(actor,user))
 
 
@@ -195,7 +199,8 @@ def search_acted_movies_neo4j(actor,user):
 #########################################################################################################################################
 
 @app.route('/search_directed_movies_neo4j/<director>/<user>', methods=['GET'])
-def search_directed_movies_neo4j(director,user):
+def search_directed_movies_neo4j(director,userId):
+  user = get_username(userId)
   return jsonify(neo4jRepository.getPeliculasDirigidas(director,user))
 
 
