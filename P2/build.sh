@@ -1,6 +1,6 @@
-#docker login
+docker login
 
-cd api/
+cd docker/api/
 
 docker build -t favargasc/app:latest .
 

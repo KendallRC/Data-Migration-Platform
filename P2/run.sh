@@ -1,3 +1,5 @@
+# ./build.sh
+
 cd charts/
 
 helm upgrade --install application application
