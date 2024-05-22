@@ -97,24 +97,22 @@ NEO4J_DIRECTOR_IS_DIRECTOR_HISTOGRAM = Histogram('neo4j_director_is_director_lat
 ########################################################### GET USERNAME FIREBASE #######################################################
 #########################################################################################################################################
 
+# Inicializar Firebase una sola vez al inicio de la aplicación
+cred = credentials.Certificate(FIREBASE_PATH)
+default_app = initialize_app(cred, {
+    'databaseURL': FIREBASE_URL
+})
 
 def get_username(uuid):
-  try:
-    cred = credentials.Certificate(FIREBASE_PATH)
-
-    initialize_app(cred, {
-      'databaseURL': FIREBASE_URL
-      }
-    )
-
-    datos = db.reference("/").get()
-
-    name = datos[uuid]['nombre']
-    
-    return name
-    
-  except Exception as e:
-    return None
+    try:
+        # Asegurarse de que la aplicación ya esté inicializada
+        datos = db.reference("/").get()
+        name = datos[uuid]['nombre']
+        
+        return name
+    except Exception as e:
+        print(f"Error al obtener el nombre de usuario: {e}")
+        return None
 
 
 
