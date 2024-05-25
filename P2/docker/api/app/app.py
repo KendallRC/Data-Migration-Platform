@@ -98,25 +98,22 @@ NEO4J_DIRECTOR_IS_DIRECTOR_HISTOGRAM = Histogram('neo4j_director_is_director_lat
 #########################################################################################################################################
 
 
+# Inicializar Firebase una sola vez al inicio de la aplicación
+cred = credentials.Certificate(FIREBASE_PATH)
+default_app = initialize_app(cred, {
+    'databaseURL': FIREBASE_URL
+})
+
 def get_username(uuid):
-  try:
-    cred = credentials.Certificate(FIREBASE_PATH)
-
-    initialize_app(cred, {
-      'databaseURL': FIREBASE_URL
-      }
-    )
-
-    datos = db.reference("/").get()
-
-    name = datos[uuid]['nombre']
-    
-    return name
-    
-  except Exception as e:
-    return None
-
-
+    try:
+        # Asegurarse de que la aplicación ya esté inicializada
+        datos = db.reference("/").get()
+        name = datos[uuid]['nombre']
+        
+        return name
+    except Exception as e:
+        print(f"Error al obtener el nombre de usuario: {e}")
+        return None
 
 # ---------------------------------------------------------------------------------------------------------------------------------------
 #-------------------------------------------------------------- MONGO QUERYS ------------------------------------------------------------
@@ -202,7 +199,7 @@ def get_movies_by_director_mongo(director, userId):
 ###################################################### FILTER BY TITLE, PLOT, CAST, DIRECTORS ###########################################
 #########################################################################################################################################
 
-@app.route('/filter_by_neo4j/<title>/<plot>/<cast>/<directors>/<user>', methods=['GET'])
+@app.route('/filter_by_neo4j/<title>/<plot>/<cast>/<directors>/<userId>', methods=['GET'])
 def filter_by_neo4j(title, plot, cast, directors,userId):
   start_time = time()
 
@@ -222,7 +219,7 @@ def filter_by_neo4j(title, plot, cast, directors,userId):
 ############################################################## FILTER BY ACTOR ##########################################################
 #########################################################################################################################################
 
-@app.route('/search_acted_movies_neo4j/<actor>/<user>', methods=['GET'])
+@app.route('/search_acted_movies_neo4j/<actor>/<userId>', methods=['GET'])
 def search_acted_movies_neo4j(actor,userId):
   start_time = time()
 
@@ -243,7 +240,7 @@ def search_acted_movies_neo4j(actor,userId):
 ############################################################## FILTER BY DIRECTORS ######################################################
 #########################################################################################################################################
 
-@app.route('/search_directed_movies_neo4j/<director>/<user>', methods=['GET'])
+@app.route('/search_directed_movies_neo4j/<director>/<userId>', methods=['GET'])
 def search_directed_movies_neo4j(director,userId):
   start_time = time()
   
