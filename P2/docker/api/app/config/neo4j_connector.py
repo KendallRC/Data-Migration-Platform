@@ -5,8 +5,7 @@ def get_neo4j_connector(username, password, url):
   
   try:
       cnx = GraphDatabase.driver(url, auth=(username, password))
-      
-      print("You successfully connected to Neo4j!")
+      cnx.verify_connectivity()
       
       return cnx
 
