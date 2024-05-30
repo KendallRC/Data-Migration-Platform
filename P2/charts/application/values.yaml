@@ -1,7 +1,7 @@
 app:
   enabled: true
   name: app
-  image: 'favargasc/app'
+  image: 'manuelcalero27/api'
   cpu: 0.5
   cpu_limit: 1
 

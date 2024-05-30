@@ -319,19 +319,19 @@ Se decidió hacer esta prueba con la función que genera la cantidad de grupos q
 
 Para la primera prueba el total de archivos será 24 y el tamaño del grupo 8
 
-![](https://lh7-us.googleusercontent.com/5yUwRRIsGjM24KVAmZ3fgZnGD11oqm1uP_aAei_Og1jskgRhygf1fsAFRY9seyx_f4plLXEai5c5c7YS_GLCJfeqDz3MEg-E7oAKKY6L05SJgDJBwDJ421zF0FAGgGlYf2VxaqNg-lcBM5UVGNqMNok)
+<img src="https://lh7-us.googleusercontent.com/5yUwRRIsGjM24KVAmZ3fgZnGD11oqm1uP_aAei_Og1jskgRhygf1fsAFRY9seyx_f4plLXEai5c5c7YS_GLCJfeqDz3MEg-E7oAKKY6L05SJgDJBwDJ421zF0FAGgGlYf2VxaqNg-lcBM5UVGNqMNok" width="300" />
 
 Para la segunda prueba el total de archivos será 304 y el tamaño del grupo 3
 
-![](https://lh7-us.googleusercontent.com/jWckut8DePLK7sfJvF1h454Z_xwGUnR1MU-X6wpQCTsgYSjKhmk_3lJ-9w55wJCsWLPdXq0oHu-NKlzSsMTMleG9qB8FWPr7L_40E3SKjxuKpdtI8bL5B8V17Jd15_dgPBrTyhvitqTRilFJUSeIVkA)
+<img src="https://lh7-us.googleusercontent.com/jWckut8DePLK7sfJvF1h454Z_xwGUnR1MU-X6wpQCTsgYSjKhmk_3lJ-9w55wJCsWLPdXq0oHu-NKlzSsMTMleG9qB8FWPr7L_40E3SKjxuKpdtI8bL5B8V17Jd15_dgPBrTyhvitqTRilFJUSeIVkA" width="300" />
 
 Para la tercera prueba el total de archivos será 304 y el tamaño del grupo 0
 
-![](https://lh7-us.googleusercontent.com/nx4sro28m9cu9VJR46FV9ThL5mXG1dG9ushCeEha0EXf_V_CUo-K9hHihSgr5eZlxPLPJzin-rWSbw_5iJSGPFOOfH_mtU9fRelSHUX94Uz0nFl7iodMwKbTg5bl-LFgS_KFYoA9U2s6_nrkokfjaPk)
+<img src="https://lh7-us.googleusercontent.com/nx4sro28m9cu9VJR46FV9ThL5mXG1dG9ushCeEha0EXf_V_CUo-K9hHihSgr5eZlxPLPJzin-rWSbw_5iJSGPFOOfH_mtU9fRelSHUX94Uz0nFl7iodMwKbTg5bl-LFgS_KFYoA9U2s6_nrkokfjaPk" width="300" />
 
 Para la cuarta prueba el total de archivos será 304 y el tamaño del grupo "3"
 
-![](https://lh7-us.googleusercontent.com/5M4sMhqnArmKhPMthqyx9sw5qvN8v5c7CJ_C8nr8PcjB9riq5vU8L1IiU-MUI6sld4G4SUh6JwSH8p1v1AjWePvXGWa0eNQXrlp3nVVbieQt4E7VGNHsHDxsCJ-WbPFuTT-ZdmDPIr49Z8rK0pMU77Q)
+<img src="https://lh7-us.googleusercontent.com/5M4sMhqnArmKhPMthqyx9sw5qvN8v5c7CJ_C8nr8PcjB9riq5vU8L1IiU-MUI6sld4G4SUh6JwSH8p1v1AjWePvXGWa0eNQXrlp3nVVbieQt4E7VGNHsHDxsCJ-WbPFuTT-ZdmDPIr49Z8rK0pMU77Q" width="300" />
 
 ## MySQLConnector
 
@@ -339,15 +339,15 @@ Se decidió hacer esta prueba con la función que obtiene el valor de la transfo
 
 Para la primera prueba la expresión es "%{transform->transformation->add_car}%"
 
-![](https://lh7-us.googleusercontent.com/DuGVlOzsjCa5b8XtWzsnUjFVeqm74Xov2tnzM5-8gaDopgNpLsT3CwHuifnClqz8DhwGWIjpOMgOo6q9E13VPIZoNr7m_gz9YOBRBrHBYN4mC4Wr5T4d-3h6i0xZu4EaSoG8lZSXEqwGFp1WSu9Zz8g)
+<img src="https://lh7-us.googleusercontent.com/DuGVlOzsjCa5b8XtWzsnUjFVeqm74Xov2tnzM5-8gaDopgNpLsT3CwHuifnClqz8DhwGWIjpOMgOo6q9E13VPIZoNr7m_gz9YOBRBrHBYN4mC4Wr5T4d-3h6i0xZu4EaSoG8lZSXEqwGFp1WSu9Zz8g" width="300" />
 
 Para la segunda prueba la expresión es "%{transform->transformation->regex}%"
 
-![](https://lh7-us.googleusercontent.com/3614S8RAy9TzXke9roX1UnOPnbp7ablgk1t4D8nIg25JZgEmxTHYIeYwqXU4hvJqdjGoxC9jeNax36vE0ZpeRul2MYPGL92386mR1Kr0WaDykbv9-T2Lfow8-TGbQDUAMP6bGGihVYsAAf955iPIWNU)
+<img src="https://lh7-us.googleusercontent.com/3614S8RAy9TzXke9roX1UnOPnbp7ablgk1t4D8nIg25JZgEmxTHYIeYwqXU4hvJqdjGoxC9jeNax36vE0ZpeRul2MYPGL92386mR1Kr0WaDykbv9-T2Lfow8-TGbQDUAMP6bGGihVYsAAf955iPIWNU" width="300" />
 
 Para la tercera prueba la expresión es "%{transform,transformation,regex}%"
 
-![](https://lh7-us.googleusercontent.com/MArZNAfF8n7B4R1pxnHRUV4R1BqFPlGC2_hTwn2HKokA7Zne9aG31nilGuBB6AxCqbqH2oUZfQbSL1g7DwHUQOY5A8OU3TsAmVHeIHrUQTb-RjR8sr4mWlojv7l5kEepfstXN-Hg30fW3NmK1mfUiMg)
+<img src="https://lh7-us.googleusercontent.com/MArZNAfF8n7B4R1pxnHRUV4R1BqFPlGC2_hTwn2HKokA7Zne9aG31nilGuBB6AxCqbqH2oUZfQbSL1g7DwHUQOY5A8OU3TsAmVHeIHrUQTb-RjR8sr4mWlojv7l5kEepfstXN-Hg30fW3NmK1mfUiMg" width="300" />
 
 ## MySQLProcessor
 
@@ -355,15 +355,15 @@ Se decidió hacer esta prueba con la función que obtiene los valores que se usa
 
 Para la primera prueba la expresión es "SELECT %{field_description}% FROM %{table}% WHERE %{field_owner}% = %{doc_field}%"
 
-![](https://lh7-us.googleusercontent.com/uGeHC28QvSx0jDfT1AOLJDFW0Yh8M8rpQ43_3Y9f6r4EniiocSppv0gti5xlimwVFkvlNfjXxu8uShkdxvfAYJGoALMuSrIW_MU6GZ0qd5E_S3_zyoX5xncmzkVP0zJNMy9LCC95o8tCtLVWoF2GcT4)
+<img src="https://lh7-us.googleusercontent.com/uGeHC28QvSx0jDfT1AOLJDFW0Yh8M8rpQ43_3Y9f6r4EniiocSppv0gti5xlimwVFkvlNfjXxu8uShkdxvfAYJGoALMuSrIW_MU6GZ0qd5E_S3_zyoX5xncmzkVP0zJNMy9LCC95o8tCtLVWoF2GcT4" width="300" />
 
 Para la segunda prueba la expresión es "SELECT %{description}% FROM %{car}% WHERE %{owner}% = %{doc}%"
 
-![](https://lh7-us.googleusercontent.com/ewnt2koXKJFOY_Ag9Zqn5qW1H3xeGrLlbfS7mKMY-_YFSkhYHgrnG7sRDn4MfNenRNyeYVtzdSC8ECn-Ue-4SeZFjrTbaRK7OS9tPL7-WNfDmd44F8_PvLWXZdoxCtJXnM7tRPri55oFPiaHbl4veuc)
+<img src="https://lh7-us.googleusercontent.com/ewnt2koXKJFOY_Ag9Zqn5qW1H3xeGrLlbfS7mKMY-_YFSkhYHgrnG7sRDn4MfNenRNyeYVtzdSC8ECn-Ue-4SeZFjrTbaRK7OS9tPL7-WNfDmd44F8_PvLWXZdoxCtJXnM7tRPri55oFPiaHbl4veuc" width="300" />
 
 Para la tercera prueba la expresión es "SELECT description FROM car WHERE owner = doc"
 
-![](https://lh7-us.googleusercontent.com/VbmuW4IplWtaytvKQZfKVnTFjtJfaGgX5t5IN8sl4_BNyLbWIBb08cgQrbNY9QZsJT8WqDqqJoQmJ94aOTrsWby8A4ZN9Lnwxro5HsL3XQVzeeqLODNr25XWWQiUNZozqXPAIcS_x-RK6SxfYINHCF4)
+<img src="https://lh7-us.googleusercontent.com/VbmuW4IplWtaytvKQZfKVnTFjtJfaGgX5t5IN8sl4_BNyLbWIBb08cgQrbNY9QZsJT8WqDqqJoQmJ94aOTrsWby8A4ZN9Lnwxro5HsL3XQVzeeqLODNr25XWWQiUNZozqXPAIcS_x-RK6SxfYINHCF4" width="300" />
 
 ## RegexProcessor
 
@@ -405,29 +405,27 @@ Match: '1'
 
 Nuevo campo:  "placa"
 
-![](https://lh7-us.googleusercontent.com/cSky2DOBa-VVeoT-oo-dIh7oiOGWyQNjcSCrrO4q3HOOWBy3koy-revYLmfUitqOtNto5I9LZA2eKPrw2IImAPMwzVbzABFL-gVWNpne1ke-Mw6_l9oORA1pGwA9aYqHt_ZmMBorhT6PJ1wdJ6RDi2w)
+<img src="https://lh7-us.googleusercontent.com/cSky2DOBa-VVeoT-oo-dIh7oiOGWyQNjcSCrrO4q3HOOWBy3koy-revYLmfUitqOtNto5I9LZA2eKPrw2IImAPMwzVbzABFL-gVWNpne1ke-Mw6_l9oORA1pGwA9aYqHt_ZmMBorhT6PJ1wdJ6RDi2w" width="700" />
 
 En la segunda prueba se utilizan los mismos datos que la primera pero se cambia la expresión de regex por la siguiente '([0-9]{3})'
 
-![](https://lh7-us.googleusercontent.com/6CEJtESVJ4UtxZV3WWQHzII_4VZUym2rePTRzZldO6uD4tIPhWoKJcvINAbp52WYRFNTQdwgQEH7ws8MCFYQlYEBYMUfjle0ol0RqSW_LrBldh_nWTvMXHWunVxabeHwpTwHUybhn3tV2_26i_fNPUk)
+<img src="https://lh7-us.googleusercontent.com/6CEJtESVJ4UtxZV3WWQHzII_4VZUym2rePTRzZldO6uD4tIPhWoKJcvINAbp52WYRFNTQdwgQEH7ws8MCFYQlYEBYMUfjle0ol0RqSW_LrBldh_nWTvMXHWunVxabeHwpTwHUybhn3tV2_26i_fNPUk" width="700" />
 
 En la tercera prueba se utilizan los mismos datos que la primera pero se cambia el campo donde se aplica la expresión por "id"
 
-![](https://lh7-us.googleusercontent.com/CJuusrDvT-t_3huLY10t6xswXFs1FBorcg68HtKGR9T-5ZEIt_zEVHIk28Q8Fh_wOi0e5chaxTipIqfXH82gDzYREVJqdTFEZcSsZbLjlwsJ8At2g8cMqEQ3LMACWwlP1iA2_g64yT4w383TeJN48yE)
+<img src="https://lh7-us.googleusercontent.com/CJuusrDvT-t_3huLY10t6xswXFs1FBorcg68HtKGR9T-5ZEIt_zEVHIk28Q8Fh_wOi0e5chaxTipIqfXH82gDzYREVJqdTFEZcSsZbLjlwsJ8At2g8cMqEQ3LMACWwlP1iA2_g64yT4w383TeJN48yE" width="300" />
 
 En la cuarta prueba se utilizan los mismos datos que la primera pero se cambia el match por '2'
 
-![](https://lh7-us.googleusercontent.com/1oEc6aDxemdcT8jrHY0gNl400p1V9bxInudWNYrCNAAVFrgQ02EmBDLYTOJYlGtZG7pLEWDh2nQzFmIGaK2e_JxqK_oiwoXb1AuKEK2O5qd-C4Uw9tgbVK-1XqXeJVof2vXTd6uoPcTd5bylxil1NcM)
+<img src="https://lh7-us.googleusercontent.com/1oEc6aDxemdcT8jrHY0gNl400p1V9bxInudWNYrCNAAVFrgQ02EmBDLYTOJYlGtZG7pLEWDh2nQzFmIGaK2e_JxqK_oiwoXb1AuKEK2O5qd-C4Uw9tgbVK-1XqXeJVof2vXTd6uoPcTd5bylxil1NcM" width="300" />
 
 En la quinta prueba se utilizan los mismos datos que la primera pero en los documentos se remueve el campo "description" de los json que contiene
 
-![](https://lh7-us.googleusercontent.com/h08ftQA2LywrjCX9BjmQkK6enfdcTI5C6QRjMEiIPRC9a_Z__6P4AV2m4mxSR8Y35VY4tAqU7KddQnst9Ey4mzg15WafaGYkdt-iCbAeIdFNuG0n1GJ7HWBhfjhWE6o9P80deriGkrA0pzSWvNGIwTY)
+<img src="https://lh7-us.googleusercontent.com/h08ftQA2LywrjCX9BjmQkK6enfdcTI5C6QRjMEiIPRC9a_Z__6P4AV2m4mxSR8Y35VY4tAqU7KddQnst9Ey4mzg15WafaGYkdt-iCbAeIdFNuG0n1GJ7HWBhfjhWE6o9P80deriGkrA0pzSWvNGIwTY" width="300" />
 
 En la sexta prueba se utilizan los mismos datos que la primera pero el nuevo campo es "importante"
 
-![](https://lh7-us.googleusercontent.com/lYAWq3p6eUs898NK0YsWtZNAJ9_Oa5DoW-OlPwXEVq1Yk_qnmCimYoUBsWXoo3lTz2rmAYlrfvf4x6NBP2399XU3ZZ_oPpi1XndTsbjQHOrwNHTDF1Aqpugw20fCeCD3U208u4fmdtPXle3df3EilZw)
-
-  
+<img src="https://lh7-us.googleusercontent.com/lYAWq3p6eUs898NK0YsWtZNAJ9_Oa5DoW-OlPwXEVq1Yk_qnmCimYoUBsWXoo3lTz2rmAYlrfvf4x6NBP2399XU3ZZ_oPpi1XndTsbjQHOrwNHTDF1Aqpugw20fCeCD3U208u4fmdtPXle3df3EilZw" width="700" />
 
 ## ElasticSearchPublisher
 
@@ -457,7 +455,90 @@ En este caso no se pudieron hacer pruebas unitarias debido a que todas las funci
     
 10.  Si desinstala el observability debe considerar que al ejecutarlo nuevamente y abrir el Grafana, podrá observar que no tendrá el dashboard aún teniendo la conexión a Prometheus. El problema que ocurre es que se desvincula el service, por lo que deberá introducir el service nuevamente dentro del Grafana para así tener nuevamente el dashboard.
 ## Conclusiones
-1. 
+
+Para una parte de las conclusiones, se hará uso de 5 dashboards de Grafana, estos se ubican dentro del proyecto, en el apartado de dashboards.
+
+ <img src="https://lh7-us.googleusercontent.com/dEUu01hzdRUBCmLY6Tk4B0Di8aEe0g-9_xiQHrcZRen-5UYNQmNVkBN4JmsvNR59T6t6KUtidTiUAtBZ73G09N_Jc_IaOob2M-WEEkN-sEHglPscfargzYrpCvl7_JoGQpbuVUhHaLJhotkcIppLZFI" width="700" />
+
+1.  avg_groups_procesed: A continuación, se muestran las gráficas extraídas de los diferentes elementos del proyecto, en este caso, se ordenarán con las que cuesta entenderlas y se terminará con la más sencilla de entender.
+    
+<img src="https://lh7-us.googleusercontent.com/FparT7dtHYhdge2Cz9GwoxhXVuKDjIYb-IX9MIRik7reYLdV6p7c5BOxt7Xfp61_AT-J8jXmXtKXVktiBHFvLdpS1znOdrFkhdT4cyUCr0VSvV4WNh7rBgLMzpWdZik71t5hM4vT3KTBjX2d35xlgOU" width="700" />
+
+<img src="https://lh7-us.googleusercontent.com/rlspqskRY8mqqMcOfx4_at36RvMhpHyY2jAZiqlSnm-10ZV0wupdhcdUgx3wi2dEUFgsUzdCjJvf-uIpywFn9N4Dvhjk7N8N4Utew-HzZXLYKfjme0WiNMdBWVpB7uQUaSXlCi-yKAFImBbTp61BHK4" width="700" />
+
+<img src="https://lh7-us.googleusercontent.com/RsrivhW5Cp39pusi80GZGtxE4iCM6BgutuK6B85q2RmvZfvyY62jp0PDz-N2NytnY_6rKxSYseIFULJO0JSFEC9HOdC1AL2OcFDv6x4GpF4_BkQc0oFMYFQnnyVbJF3vKC8HVOKZEe95z1-lg76ub0w" width="700" />
+
+<img src="https://lh7-us.googleusercontent.com/PvZkiBXXRWjojf9CgJvDQXUeUU9-SAifjngb-r6FudhvgGgSdVivdvO2m8o19qOCYFPzEgDfNE82YnCgePUpgEwTp1Kw9_JyBhY8IsTX2g7txJRy68WBCRG4sNepGt_DzI6LTJOzVcJkneGR4g3VabQ" width="700" />
+
+<img src="https://lh7-us.googleusercontent.com/8g3rtX5TrL77RAVW59VNAIquBLbQKVFW0rR68nCnQ3XYY6JsbHwoWa6bvM8noUp6OdS52enxmryQmvUDd3fGX1gYijxlPuQthZ_h-LYPY0pqb6tkkAkDzlHaDua0FGKeKfrTvxWM7sRC_1Hb1G6NWcw" width="700" />
+
+La última gráfica es más sencilla de entender, debido a que da una imagen y los datos numéricos lo cual hace evidente el proceder de los datos. Gracias a las gráficas es posible determinar cómo se comportan los datos en el índice groups dentro del proyecto, como se logra observar ElasticPublisher maneja, en promedio, la mayor cantidad de datos procesados dentro del proyecto gracias a los datos numéricos y a nivel gráfico la diferencia se denota en el gráfico pastel. En el historigrama notamos que MySQLConnector también tiene un accionar grande en el procesamiento de los datos, incluso superando a ElasticPublisher, cosa que no muestran los demás gráficos. En conclusión, el proceso que más trabajo hace sobre los datos es el Elasticsearch, mientras que otros procesos como el MySQLConnector trabajan en datos, pero estos datos no necesariamente son los mismos en los que trabajan los demás componentes.
+
+2.  cpu:
+ <img src="https://lh7-us.googleusercontent.com/SXCrtGzwToguO4nXV7FM-vRl5brYdx4840FI0ySpgT_oO5w_hZAuNSlEAv9J4bf4qsQyNpVAKG112v8o8s9h5v2PNVlfe1TE5wYxxc5N1rJM_FtnCN3UTIiKAPHOQJF4qaGmmjdLaA86Qibm_947ziw" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/IUto-iZKAUnKpQDh-quKpLM0O7natjHPNQtlmSJOL4pLBhGLk3Mz23e6Y5JEzPpraLp5a222rXLi8Scw0y_gnLK2dclNcE9O-7XX2MPRLO1RTknizr6rXM0yjb4KUJKialsiozxLvrpgXyb39vRvju0" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/6LK4oiOoN8KRfFnHcGiJWigqVpXvzSgBSRy6i1zwJDgIhqo30pWoHaKB4vaWQyefwpDjvwnzWnIwTdGcxHN7vBrxymRWIHci5twEwx1JNerkDG2kjY9WDXAsrye-chE5YfRPj_rDJvkRSc7YP5D-2hU" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/Ba5toKDi8ZMFZO82D4x_rCE39llJAtezGsc6LJ5YPV58uAmqgmB4c6qngxwXjsDD6sag8XosRKGt4fWyFzHu9Cj46O-6obx5nXTYieQQ0mZeLvaHBIvUJiBtcDnkd9Y6p6JTDwxaEXxGk4z1-SQx5a0" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/SKxOZ7s9Ykw9lhRLOkTm71Li_xlwnTu2nstrSeHPg3I4ryifD8QItaNuMR8MWo9mPV7tvFbX0UZ6AFTqsHDm145wONyMmIhJuZ_ciqkTyFlLhSkEToz7ZM4Kobrco9Pg5QrYZwdDHDUGiNGHPp5nPEg" width="700" />
+
+En el proceso anterior se nota que en comparación a MariaDB, ElasticPublisher requiere de un mayor uso del CPU, esto es evidente ya que debe realizar creaciones, inserciones y eliminaciones, mientras que MariaDB únicamente realiza consultas y en cierto momento inclusiones. En conclusión, debido a la gran cantidad de procesos que conlleva ElasticSearch internamente, se logra evidenciar la cantidad de CPU que requiere, además que deja en evidencia que sería malo reducir el CPU a utilizar ya que podría ocasionar problemas.
+
+3.  data_processing:
+
+ <img src="https://lh7-us.googleusercontent.com/sZYDKLGzc0Y4u76ehThqTluEAXd7Xa1_bAE52HIYdpaeGVbOYHGda5JTHnd0NjMEQ3cy3b9Ln3QKQGDj6J_r38YC8Wnk8ZqacScxclC5p15crHG26eK6ewCihGcYyO-TuNbCHQP2cKWjrrc67zwL_Dg" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/oEXoO1gGJ-hQctWRYuL7ypNb_uc8x0YBHkcRvnj9TkWwOdBl30QzygKfVVRSd7HIXKUWMUPG2OLphaQ0Ydmd5zA6KI_jgwT_FS6Rs9h1ugu3buEaXdQy-vnZNz2-_wvbzEBHSFv-CVyAfjTg4OZLSrQ" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/ZKXtFfQ4mtP6jW3BLmHRYxPbFbANYa0umSl136ONR3tN8cn0kkOkXWEBrvhSJXGvvEc52_9CScIMqBNbtTRYboi9q0V2PZ5DfYJrqVp_YPxDGbRc04yvoAw0AHB3cKEr9zlEHd8ZrdBXsgFk-GryTq0" width="700" />
+ 
+ <img src="https://lh7-us.googleusercontent.com/MMJuNxRQvrXQAoXkmbSt7MT1UIaugoj9ROLVoEwEPKm9Y5hUO3MiKrtvnhl2N4XloOKwvTchErk38d3SV3Jxek9jx94IOaYD9-a5GGtZ3S8p20WT_z68xAf5maSVe8MsH60HUXZThOxQnNwX4sdQhxs" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/1xlHZDESORJHtK2ReVO_AEya4ddCqzhuMwlTxCFpBBD-rDQYHmcsQ_Quys4kxsbB3LY6V53mS-RfoOpb5OcGy__fgx5u5Eq-ZPkCDut4xT1NU8iynSExMsuDy5VJmLg_ihs8jTPsuMhdesBleJjrU84" width="700" />
+
+Las gráficas anteriores realizan comparaciones de diferentes componentes del proyecto, en este caso hay muchas colas de rabbit, en las cuales podemos ver su proceder con los datos. La cola que más datos procesa es la de “ready” y existen algunas otras que se usaron para otras pruebas. En conclusión, las colas son las que realizan más procesos en el programa, por ello requieren más recursos.
+
+4.  groups_processed_total:
+
+ <img src="https://lh7-us.googleusercontent.com/CuvM8bqSa-MYwJj5fLw27J3G19tvDdSkcfb96GcH5hU1ybjrkjF-XDxi9dJRDO-MXgLdO99GKh01GcAeA-ibmZzot0gh00JHA7Q1-uooefkmeI7g0NW0nepGqM0Bo2iNq3So-G9C4RJHnrjLm6xU8oA" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/AWuvLiJem7fSp29ZnwIwlU4Zq8ju19LRolDAYnQy77rknISHDgIR2qPdOoADPeFlvlEEWNRtw7XLMjSFDmzpo9752RKJrRBSqti5ZO3VQb7Q-RM8EvMloWniJs47tQVdWlp_17gYAH3ayj0mE7S6jgE" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/bAarkohh86gJjQTUlsB0P56C_CDgnLcV9wqTSalXc3MT0KebiP96VM1xLdUOMM6YqU9TaJfJ5SRSzJfc_m7lIX_VpUXrDgbzMfZTGVTUn4YZGUbIzBCENo_YoQ7DiaWAZ-7fQLvpVxp_1awQ7hc_B_Y" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/GV_6W-o2Bt97Y0BX1I4DYcgockqmrnghAFfKiysdWj3ojyAZTbjxKtUoXE4K6n6j8rZ07xCsZ_dt5QaBcRNNoGWCmlg28GzU8_DH6ETXCJzsuEeXEsGiO76QFZhzoKUHXBiQdpQJ7upKr42eA4LtjOg" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/Wql5r0f4u-TeBTaDkosrtMO-PbkWUeKd27SbNsVvduymSOfNQYVAUqCdI2IwkLq7f3AjXM1cGsuJJUobxDkhf2xla0vBE1a2madDAYMHfYLZCCCbPi_QMbHefgmsKRpmJDoD_uZlEsJgDGPAYNyJSYE" width="700" />
+
+Las gráficas anteriores evidencian los datos totales procesados en el índice groups, en dicho proceso observamos que los demás elementos procesan la misma cantidad de información en la mayoría de casos. En conclusión, los diversos elementos del proyecto realizan operaciones diferentes, pero los datos procesados al final resultan ser los mismos con ligeros cambios.
+
+5.  total_processing_time_seconds:
+
+ <img src="https://lh7-us.googleusercontent.com/4mw_Drc6C1VqczxGyQOWb1H9HzFotdENCQEiO37eD4HSRF73-g-Bb_KJm5HHvBonExZjadCpvM_aLHW5pv-Nfuu2O5yeZcHb-MU5hwEt6-t9pzGoaLsJ3EKeXLySWpxE7aKbEbLi3lPYoPq9bQsfMmM" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/CR0oz2hc-2vwiWwMYn9k12s8OoYDUz9o4qxDgXw_Oo4NKt6bm83jjMkLHH3hCDrPQXHEyDbnHElmuSLWXVQs-KqA22LS1ZDx_HWuAtvgoyOh3QIp9a6kNU7nS9DIXrUgf9KOt2HyWpyc3x8_P7VHY2Y" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/wrKeM8RabrHprPAnSK0m9YaOABHjnWgeaO36-Oma2Q8srukypiRPGukVE-zDZPjonNYEbCLAP39y2QeusAQS5EfiTfFpu-Nk8VPOdPbqdaPmRUj9x-EIBdFp-TCO4kOb97Pn9taX3SBf059Cu-vDsfQ" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/5U3OL0bMiWBWBlkGfSoD5cFkHLmaCuj4UrSMWNcgcsOdUvGU0_01eg7v0awkLIoWo2PFzQblL8QudcQYuZc81khE-a7ceFY-y37le8X4XYir7iBtZJFJCp9KBK8s5w-54Y8n_9OUT2K4Cf80a2Ys_4w" width="700" />
+
+ <img src="https://lh7-us.googleusercontent.com/OfOw55j2fDX_22x61C6W6IJYvugWr86kPjBMr4qImJIjTgDyv96JWXHK0XUHsMT7hjQpU9P_lK46T3aR3wF6Aou1DEUnVunXwxgXrAhJ6J4vSn7Z8mtRUYAGi3IWhUPs2vOV-kwJ0NKLSAjUeFW917w" width="700" />
+
+Con las gráficas anteriores
+
+6.  Ahora, una vez vistos algunos ejemplos de gráficas que proporciona Grafana, la gráfica que más sirve a nivel visual es la de pastel, ya que hay unas que muestran datos confusos, además que Grafana implementa métodos para acercar y leer las gráficas, pero el detalle que distingue a la de pastel sobre los demás es que presionar un dato muestra información, en comparación a las otras gráficas.
+    
+7.  Un detalle interesante que nos dejó el proyecto, fue que el manejo de las colas de Rabbit, esto porque en ocasiones su manejo al intentar cambiar a otra resultaba complicado, por lo que se debía de realizar una doble conexión.
+    
+8.  Las variables globales no son recomendables para utilizar en los programas, pero en el proyecto logramos encontrar una utilidad, y era que nos permitía guardar valores de uso constante que evitaban un mayor consumo de recursos computacionales.
+    
+9.  Los ciclos en ocasiones pueden resultar malos al utilizarlos sin una condición que indique su fin, pero en el proyecto pudimos hallar un método que nos permitía utilizarlos sin un método de salida el cual consistía en la espera de información en servicios como las colas de Rabbit o incluso verificar conexiones.
+    
+10.  Pudimos observar que es importante tomar un tiempo para que se complete un proceso, por ello se implementaron Try Catch que repitieran el proceso de una función con el fin de garantizar que procesos de información se realicen de manera correcta ya que en ocasiones los datos se tardaban en actualizar o insertar y eso ocasionaba problemas en otros componentes.
+
 # Referencias
 Docker. “Get Started | Docker”. Docker. Accedido el 10 de abril de 2024. [En línea]. Disponible: [https://www.docker.com/get-started/](https://www.docker.com/get-started/)
 
