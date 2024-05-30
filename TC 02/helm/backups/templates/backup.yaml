@@ -26,7 +26,7 @@ metadata:
   name: "mariadb-backup"
   namespace: {{ .Values.mariadb.config.namespace }}
 spec:
-  schedule: {{ .Values.mariadb.config.schedule }}
+  schedule: "{{ .Values.mariadb.config.schedule }}"  # Asegúrate de citar el valor
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 1
   jobTemplate:
@@ -72,7 +72,6 @@ spec:
                   mountPath: /root/.aws
               command:
                 - "/scripts/mariadb.sh"
-
 ---
 apiVersion: batch/v1
 kind: Job
@@ -121,11 +120,6 @@ spec:
               mountPath: /root/.aws
           command:
             - "/scripts/mariadb.sh"
-
-            # - "tail"
-            # - "-f"
-            # - "/dev/null"
       restartPolicy: Never
   backoffLimit: 1
-
 {{- end }}
