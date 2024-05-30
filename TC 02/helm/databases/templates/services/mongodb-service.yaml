@@ -1,0 +1,17 @@
+{{- if .Values.mongodb.enabled }}
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.mongodb.containerName }}-service
+spec:
+  ports:
+    - protocol: TCP
+      port: {{ .Values.mongodb.deployPort }}
+      targetPort: {{ .Values.mongodb.deployPort }}
+      name: http
+  clusterIP: None
+  selector:
+    app: {{ .Values.mongodb.appName }}
+    
+{{- end }}

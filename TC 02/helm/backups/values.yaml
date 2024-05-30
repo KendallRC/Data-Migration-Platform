@@ -1,0 +1,17 @@
+mariadb:
+  enabled: true
+  config:
+    namespace: default
+    connectionString: mariadb-service
+    bucketName: mongodb-ic4302
+    path: 200420157/mariadb
+    port: 3306
+    maxBackups: 3
+    secret: mariadb
+    name: mariadb 
+    schedule: "0 */12 * * *"
+    diskSize: 2
+    storageClass: hostpath
+    provider: aws
+    type: backup
+    serviceAccount: default
