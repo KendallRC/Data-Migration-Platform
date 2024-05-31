@@ -13,7 +13,7 @@ mongodb:
   deployPort: 27017
  
 mariadb:
-  enabled: false
+  enabled: true
   appName: mariadb-storage
   containerName: mariadb
   image: bitnami/mariadb

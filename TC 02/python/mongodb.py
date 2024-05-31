@@ -1,20 +1,20 @@
 from pymongo import MongoClient
 
 # Configuración de la conexión
-mongo_uri = "mongodb://mongodb:mongodb@localhost:31058/dev"
+mongo_uri = "mongodb://mongodb:mongodb@localhost:30435/dev"
 client = MongoClient(mongo_uri)
 
 # Selección de la base de datos
 db = client['dev']
 
 # Selección de la colección (creación si no existe)
-coleccion = db['prueba']
+coleccion = db['prueba2']
 
 # Datos a insertar
 datos = [
-    {"nombre": "Juan", "edad": 28, "ciudad": "Madrid"},
-    {"nombre": "Ana", "edad": 22, "ciudad": "Barcelona"},
-    {"nombre": "Pedro", "edad": 35, "ciudad": "Valencia"}
+    {"nombre": "Dylan", "edad": 28, "ciudad": "Madrid"},
+    {"nombre": "Carlos", "edad": 22, "ciudad": "Barcelona"},
+    {"nombre": "Kendall", "edad": 35, "ciudad": "Valencia"}
 ]
 
 # Insertar datos

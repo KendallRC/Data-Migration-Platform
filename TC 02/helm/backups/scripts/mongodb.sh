@@ -16,7 +16,7 @@ yum install mongodb-database-tools -y
 
 
 # Crear un respaldo de la base de datos
-mongodump --uri="mongodb://$MONGODB_USERNAME:$MONGODB_PASSWORD@$MONGODB_CONNECTION_STRING:$MONGODB_PORT/dev" --gzip --archive="/mongodump/$DATE"
+mongodump --uri="mongodb://$MONGODB_USERNAME:$MONGODB_PASSWORD@$MONGODB_CONNECTION_STRING:$MONGODB_PORT/dev" --gzip --archive=/mongodump/$DATE
 aws s3 cp /mongodump/$DATE s3://$BUCKET_NAME/$BACKUP_PATH/ --recursive
 aws s3 ls s3://$BUCKET_NAME/$BACKUP_PATH/
 rm -rf /mongodump/$DATE

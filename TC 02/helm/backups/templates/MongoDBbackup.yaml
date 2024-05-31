@@ -54,7 +54,7 @@ spec:
                 - name: MONGODB_CONNECTION_STRING
                   value: "{{ .Values.mongodb.config.connectionString }}"
                 - name: BUCKET_NAME
-                  value: "{{ .Values.mongodb.config.bucketName }}"
+                  value: "{{ .Values.aws.bucketName }}"
                 - name: BACKUP_PATH
                   value: "{{ .Values.mongodb.config.path }}"
                 - name: MAX_BACKUPS
@@ -102,7 +102,7 @@ spec:
             - name: MONGODB_PORT
               value:  "{{ .Values.mongodb.config.port }}"
             - name: BUCKET_NAME
-              value: "{{ .Values.mongodb.config.bucketName }}"
+              value: "{{ .Values.aws.bucketName }}"
             - name: BACKUP_PATH
               value: "{{ .Values.mongodb.config.path }}"
             - name: MAX_BACKUPS

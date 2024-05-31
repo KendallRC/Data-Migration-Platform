@@ -5,7 +5,7 @@ config = {
     'user': 'mariadb',
     'password': 'mariadb',
     'host': 'localhost',
-    'port': 31183,
+    'port': 31226,
     'database': 'dev'
 }
 

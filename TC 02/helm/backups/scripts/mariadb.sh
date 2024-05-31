@@ -20,7 +20,7 @@ yum update -y
 yum install -y perl MariaDB-client
 
 # Crear un respaldo de la base de datos
-mysqldump --host=$MARIADB_CONNECTION_STRING --port=$MARIADB_PORT -u$MARIADB_USERNAME -p$MARIADB_PASSWORD --all-databases | gzip > /mariadbdump/$DATE/backup.sql.gz
+mysqldump --host=$MARIADB_CONNECTION_STRING --port=$MARIADB_PORT -u$MARIADB_USERNAME -p$MARIADB_PASSWORD --databases dev | gzip > /mariadbdump/$DATE/backup.sql.gz
 
 # Subir el respaldo a S3
 aws s3 cp /mariadbdump/$DATE s3://$BUCKET_NAME/$BACKUP_PATH/ --recursive

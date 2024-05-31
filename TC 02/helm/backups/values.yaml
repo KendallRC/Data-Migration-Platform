@@ -1,10 +1,12 @@
+aws:
+  bucketName: mongodb-ic4302 
+
 mariadb:
-  enabled: false
+  enabled: true
   config:
     namespace: default
     connectionString: mariadb-service
-    bucketName: mongodb-ic4302
-    path: IC-4302/mariadb
+    path: Databases/mariadb
     port: 3306
     maxBackups: 3
     secret: mariadb
@@ -21,8 +23,7 @@ mongodb:
   config:
     namespace: default
     connectionString: mongodb-service
-    bucketName: mongodb-ic4302
-    path: IC-4302/mongodb
+    path: Databases/mongodb
     port: 27017
     maxBackups: 3
     secret: mongodb
