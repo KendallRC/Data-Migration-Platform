@@ -10,7 +10,7 @@ spec:
       port: {{ .Values.mongodb.deployPort }}
       targetPort: {{ .Values.mongodb.deployPort }}
       name: http
-  clusterIP: None
+  type: NodePort
   selector:
     app: {{ .Values.mongodb.appName }}
     

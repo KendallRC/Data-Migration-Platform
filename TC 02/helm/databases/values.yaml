@@ -6,14 +6,14 @@ storage:
   replicas: 1
 
 mongodb:
-  enabled: false
+  enabled: true
   appName: mongodb-storage
   containerName: mongodb
   image: bitnami/mongodb
   deployPort: 27017
-
+ 
 mariadb:
-  enabled: true
+  enabled: false
   appName: mariadb-storage
   containerName: mariadb
   image: bitnami/mariadb

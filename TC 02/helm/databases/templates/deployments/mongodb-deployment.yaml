@@ -22,11 +22,11 @@ spec:
               name: http
           env:
             - name: MONGODB_USERNAME
-              value: admin
+              value: mongodb
             - name: MONGODB_ROOT_PASSWORD
-              value: root
+              value: mongodb
             - name: MONGODB_PASSWORD
-              value: root
+              value: mongodb
             - name: MONGODB_DATABASE
               value: dev
           resources:
