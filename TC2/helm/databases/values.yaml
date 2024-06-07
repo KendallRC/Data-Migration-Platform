@@ -29,16 +29,16 @@ neo4j:
   backupPort: 6362
 
 postgresql:
-  enabled: true
+  enabled: false
   appName: postgresql-storage
   containerName: postgresql
   image: bitnami/postgresql:15.7.0
   deployPort: 5432
 
 elasticsearch:
-  enabled: false
+  enabled: true
   appName: elasticsearch-storage
   containerName: elasticsearch
-  image: bitnami/elasticsearch
+  image: bitnami/elasticsearch:8.12.1
   deployPort: 9200
   transportPort: 9300

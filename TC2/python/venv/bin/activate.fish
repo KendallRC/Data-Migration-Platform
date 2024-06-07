@@ -33,7 +33,7 @@ end
 # Unset irrelevant variables.
 deactivate nondestructive
 
-set -gx VIRTUAL_ENV "/home/fabian/Desktop/TC 02/python/venv"
+set -gx VIRTUAL_ENV "/home/fabian/Desktop/dbii/2024-01-IC4302/TC2/python/venv"
 
 set -gx _OLD_VIRTUAL_PATH $PATH
 set -gx PATH "$VIRTUAL_ENV/bin" $PATH

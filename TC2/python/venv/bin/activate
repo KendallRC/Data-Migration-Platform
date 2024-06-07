@@ -35,7 +35,7 @@ deactivate () {
 # unset irrelevant variables
 deactivate nondestructive
 
-VIRTUAL_ENV="/home/fabian/Desktop/TC 02/python/venv"
+VIRTUAL_ENV="/home/fabian/Desktop/dbii/2024-01-IC4302/TC2/python/venv"
 export VIRTUAL_ENV
 
 _OLD_VIRTUAL_PATH="$PATH"

@@ -55,7 +55,7 @@ neo4j:
     serviceAccount: default
 
 postgresql:
-  enabled: true
+  enabled: false
   config:
     namespace: default
     connectionString: postgresql-service
@@ -73,7 +73,7 @@ postgresql:
     serviceAccount: default
 
 elasticsearch:
-  enabled: false
+  enabled: true
   config:
     namespace: default
     connectionString: elasticsearch-service

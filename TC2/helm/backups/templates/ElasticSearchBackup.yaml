@@ -99,18 +99,30 @@ spec:
           env:
             - name: ELASTICSEARCH_CONNECTION_STRING
               value: "{{ .Values.elasticsearch.config.connectionString }}"
+
             - name: ELASTICSEARCH_PORT
               value:  "{{ .Values.elasticsearch.config.port }}"
+
             - name: BUCKET_NAME
               value: "{{ .Values.aws.bucketName }}"
             - name: BACKUP_PATH
               value: "{{ .Values.elasticsearch.config.path }}"
+
             - name: MAX_BACKUPS
               value: "{{ .Values.elasticsearch.config.maxBackups }}"
+
             - name: ELASTICSEARCH_USERNAME
               value: elasticsearch
+
             - name: ELASTICSEARCH_PASSWORD
               value: elasticsearch
+
+            - name: AWS_ACCESS_KEY_ID
+              value: AKIA6GBMA4JXQLUU25FV
+
+            - name: AWS_SECRET_ACCESS_KEY
+              value: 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
+      
           volumeMounts:
             - mountPath: "/elasticsearchdump"
               name: elasticsearch-snapshotter

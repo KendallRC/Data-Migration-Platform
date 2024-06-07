@@ -4,15 +4,12 @@ config = {
     'user': 'postgresql',
     'password': 'postgresql',
     'host': 'localhost',
-    'port': 36201,  # El puerto predeterminado de PostgreSQL es 5432
-    'database': 'dev'
+    'port': 37555,  
 }
 
-# Intenta conectarte a la base de datos
 try:
     cnx = psycopg2.connect(**config)
 
-    # Si la conexión tiene éxito, creamos un cursor para ejecutar consultas SQL
     cursor = cnx.cursor()
     
     crear_tabla = """
