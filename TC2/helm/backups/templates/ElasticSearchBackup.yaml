@@ -1,0 +1,125 @@
+{{- if .Values.elasticsearch.enabled }}
+apiVersion: v1 
+kind: ConfigMap
+metadata:
+  name: elasticsearch-backups-script
+  namespace: {{ .Values.elasticsearch.config.namespace }}
+data:
+{{ (.Files.Glob "scripts/elasticsearch.sh").AsConfig | indent 2 }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: elasticsearch-snapshotter
+  namespace: {{ .Values.elasticsearch.config.namespace }}
+spec:
+  storageClassName: {{ .Values.elasticsearch.config.storageClass }}
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.elasticsearch.config.diskSize }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: "elasticsearch-backup"
+  namespace: {{ .Values.elasticsearch.config.namespace }}
+spec:
+  schedule: "{{ .Values.elasticsearch.config.schedule }}"
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          terminationGracePeriodSeconds: 0
+          restartPolicy: Never
+          volumes:
+          - name: scripts
+            configMap:
+              name: elasticsearch-backups-script
+              defaultMode: 0700
+          - name: elasticsearch-snapshotter
+            persistentVolumeClaim:
+              claimName: elasticsearch-snapshotter
+          - name: aws-credential
+            secret: 
+              secretName: aws-credential
+          containers:
+            - image: public.ecr.aws/aws-cli/aws-cli
+              name: elasticsearch-snapshotter
+              env:
+                - name: ELASTICSEARCH_CONNECTION_STRING
+                  value: "{{ .Values.elasticsearch.config.connectionString }}"
+                - name: BUCKET_NAME
+                  value: "{{ .Values.aws.bucketName }}"
+                - name: BACKUP_PATH
+                  value: "{{ .Values.elasticsearch.config.path }}"
+                - name: MAX_BACKUPS
+                  value: "{{ .Values.elasticsearch.config.maxBackups }}"
+                - name: ELASTICSEARCH_USERNAME
+                  value: elasticsearch
+                - name: ELASTICSEARCH_PASSWORD
+                  value: elasticsearch
+              volumeMounts:
+                - mountPath: "/elasticsearchdump"
+                  name: elasticsearch-snapshotter
+                - name: scripts
+                  mountPath: /scripts
+                - name: aws-credential
+                  mountPath: /root/.aws
+              command:
+                - "/scripts/elasticsearch.sh"
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: elasticsearch-backup-0
+  namespace: {{ .Values.elasticsearch.config.namespace }}
+spec:
+  template:
+    spec:
+      #serviceAccountName: {{ .Values.elasticsearch.config.serviceAccount }}
+      volumes:
+      - name: scripts
+        configMap:
+          name: elasticsearch-backups-script
+          defaultMode: 0777
+      - name: elasticsearch-snapshotter
+        persistentVolumeClaim:
+          claimName: elasticsearch-snapshotter
+      - name: aws-credential
+        secret: 
+          secretName: aws-credential
+      containers:
+        - image: public.ecr.aws/aws-cli/aws-cli
+          name: elasticsearch-snapshotter
+          env:
+            - name: ELASTICSEARCH_CONNECTION_STRING
+              value: "{{ .Values.elasticsearch.config.connectionString }}"
+            - name: ELASTICSEARCH_PORT
+              value:  "{{ .Values.elasticsearch.config.port }}"
+            - name: BUCKET_NAME
+              value: "{{ .Values.aws.bucketName }}"
+            - name: BACKUP_PATH
+              value: "{{ .Values.elasticsearch.config.path }}"
+            - name: MAX_BACKUPS
+              value: "{{ .Values.elasticsearch.config.maxBackups }}"
+            - name: ELASTICSEARCH_USERNAME
+              value: elasticsearch
+            - name: ELASTICSEARCH_PASSWORD
+              value: elasticsearch
+          volumeMounts:
+            - mountPath: "/elasticsearchdump"
+              name: elasticsearch-snapshotter
+            - name: scripts
+              mountPath: /scripts
+            - name: aws-credential
+              mountPath: /root/.aws
+          command:
+            - "/scripts/elasticsearch.sh"
+      restartPolicy: Never
+  backoffLimit: 1
+{{- end }}

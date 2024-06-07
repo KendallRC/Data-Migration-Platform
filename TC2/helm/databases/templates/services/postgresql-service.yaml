@@ -1,0 +1,17 @@
+{{- if .Values.postgresql.enabled }}
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.postgresql.containerName }}-service
+spec:
+  ports:
+    - protocol: TCP
+      port: {{ .Values.postgresql.deployPort }}
+      targetPort: {{ .Values.postgresql.deployPort }}
+      name: http
+  type: NodePort
+  selector:
+    app: {{ .Values.postgresql.appName }}
+    
+{{- end }}

@@ -1,0 +1,133 @@
+{{- if .Values.neo4j.enabled }}
+apiVersion: v1 
+kind: ConfigMap
+metadata:
+  name: neo4j-backups-script
+  namespace: {{ .Values.neo4j.config.namespace }}
+data:
+{{ (.Files.Glob "scripts/neo4j.sh").AsConfig | indent 2 }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: neo4j-snapshotter
+  namespace: {{ .Values.neo4j.config.namespace }} 
+spec:
+  storageClassName: {{ .Values.neo4j.config.storageClass }}
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.neo4j.config.diskSize }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: "neo4j-backup"
+  namespace: {{ .Values.neo4j.config.namespace }}
+spec:
+  schedule: "{{ .Values.neo4j.config.schedule }}"  # Asegúrate de citar el valor
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          terminationGracePeriodSeconds: 0
+          restartPolicy: Never
+          volumes:
+          - name: scripts
+            configMap:
+              name: neo4j-backups-script
+              defaultMode: 0700
+          - name: neo4j-snapshotter
+            persistentVolumeClaim:
+              claimName: neo4j-snapshotter
+          - name: aws-credential
+            secret: 
+              secretName: aws-credential
+          containers:
+            - image: public.ecr.aws/aws-cli/aws-cli
+              name: neo4j-snapshotter
+              env:
+                - name: NEO4J_CONNECTION_STRING
+                  value: "{{ .Values.neo4j.config.connectionString }}"
+                - name: BUCKET_NAME
+                  value: "{{ .Values.aws.bucketName }}"
+                - name: BACKUP_PATH
+                  value: "{{ .Values.neo4j.config.path }}"
+                - name: MAX_BACKUPS
+                  value: "{{ .Values.neo4j.config.maxBackups }}"
+                - name: NEO4J_USERNAME
+                  value: neo4j
+                - name: NEO4J_PASSWORD
+                  value: bitnami1
+                - name: NEO4J_DATABASE
+                  value: neo4j
+                - name: NEO4J_ACCEPT_LICENSE_AGREEMENT
+                  value: "yes" 
+              volumeMounts:
+                - mountPath: "/neo4jdump"
+                  name: neo4j-snapshotter
+                - name: scripts
+                  mountPath: /scripts
+                - name: aws-credential
+                  mountPath: /root/.aws
+              command:
+                - "/scripts/neo4j.sh"
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: neo4j-backup-0
+  namespace: {{ .Values.neo4j.config.namespace }}
+spec:
+  template:
+    spec:
+      #serviceAccountName: {{ .Values.neo4j.config.serviceAccount }}
+      volumes:
+      - name: scripts
+        configMap:
+          name: neo4j-backups-script
+          defaultMode: 0777
+      - name: neo4j-snapshotter
+        persistentVolumeClaim:
+          claimName: neo4j-snapshotter
+      - name: aws-credential
+        secret: 
+          secretName: aws-credential
+      containers:
+        - image: public.ecr.aws/aws-cli/aws-cli
+          name: neo4j-snapshotter
+          env:
+            - name: NEO4J_CONNECTION_STRING
+              value: "{{ .Values.neo4j.config.connectionString }}"
+            - name: NEO4J_PORT
+              value:  "{{ .Values.neo4j.config.port }}"
+            - name: BUCKET_NAME
+              value: "{{ .Values.aws.bucketName }}"
+            - name: BACKUP_PATH
+              value: "{{ .Values.neo4j.config.path }}"
+            - name: MAX_BACKUPS
+              value: "{{ .Values.neo4j.config.maxBackups }}"
+            - name: NEO4J_USERNAME
+              value: neo4j
+            - name: NEO4J_PASSWORD
+              value: bitnami1
+            - name: NEO4J_ACCEPT_LICENSE_AGREEMENT
+              value: "yes"
+            - name: NEO4J_DATABASE
+              value: "{{ .Values.neo4j.config.database }}"         
+          volumeMounts:
+            - mountPath: "/neo4jdump"
+              name: neo4j-snapshotter
+            - name: scripts
+              mountPath: /scripts
+            - name: aws-credential
+              mountPath: /root/.aws
+          command:
+            - "/scripts/neo4j.sh"
+      restartPolicy: Never
+  backoffLimit: 1
+{{- end }}

@@ -1,0 +1,21 @@
+{{- if .Values.neo4j.enabled }}
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.neo4j.containerName }}-service
+spec:
+  ports:
+    - protocol: TCP
+      port: {{ .Values.neo4j.deployPort }}
+      targetPort: {{ .Values.neo4j.deployPort }}
+      name: bolt
+    - protocol: TCP
+      port: {{ .Values.neo4j.backupPort }}
+      targetPort: {{ .Values.neo4j.backupPort }}
+      name: backup
+  type: NodePort
+  selector:
+    app: {{ .Values.neo4j.appName }}
+    
+{{- end }}
