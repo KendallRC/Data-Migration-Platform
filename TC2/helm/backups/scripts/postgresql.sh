@@ -16,11 +16,26 @@ gpgcheck=0
 gpgkey=https://ftp.postgresql.org/pub/repos/yum/keys/PGDG-RPM-GPG-KEY-RHEL7
 EOT
 
+yum install -y gzip postgresql15-server 
+
 yum update -y
 
-yum install -y postgresql15-server
+export PGPASSWORD="$POSTGRESQL_PASSWORD"
+export PGDATABASE="$POSTGRESQL_DATABASE"
 
-pg_dump --host="$POSTGRESQL_CONNECTION_STRING" --port="$POSTGRESQL_PORT" -U "$POSTGRESQL_USERNAME" -W "$POSTGRESQL_PASSWORD" --dbname="$POSTGRESQL_DATABASE" | gzip > "/postgresqldump/$DATE/backup.sql.gz"
+pg_dump --host="$POSTGRESQL_CONNECTION_STRING" \
+           --port="$POSTGRESQL_PORT" \
+           --username="$POSTGRESQL_USERNAME" \
+           --format=plain | gzip > "/postgresqldump/$DATE/backup.sql.gz"
+
+
+#pg_dump --host="$POSTGRESQL_CONNECTION_STRING" \
+#           --port="$POSTGRESQL_PORT" \
+#           --username="$POSTGRESQL_USERNAME" \
+#          --file="/postgresqldump/$DATE/postgresql.dump" \
+#          --format=custom \
+#          --file=backup.sql
+
 
 aws s3 cp "/postgresqldump/$DATE" "s3://$BUCKET_NAME/$BACKUP_PATH/" --recursive
 

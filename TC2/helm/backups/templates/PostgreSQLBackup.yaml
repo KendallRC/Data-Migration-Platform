@@ -64,7 +64,7 @@ spec:
                 - name: POSTGRESQL_PASSWORD
                   value: postgresql
                 - name: POSTGRESQL_DATABASE
-                  value: dev
+                  value: postgresql
               volumeMounts:
                 - mountPath: "/postgresqldump"
                   name: postgresql-snapshotter

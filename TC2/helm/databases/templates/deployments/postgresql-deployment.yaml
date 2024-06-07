@@ -25,7 +25,7 @@ spec:
             - name: POSTGRESQL_PASSWORD
               value: postgresql
             - name: POSTGRESQL_DATABASE
-              value: dev
+              value: postgresql
           resources:
             limits:
               cpu: {{ .Values.storage.cpuLimit }}
